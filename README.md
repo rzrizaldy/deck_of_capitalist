@@ -14,7 +14,7 @@ Gameplay is locked to a landscape canvas. Desktop centres that canvas; landscape
 
 ## Rules
 
-Each market gives you an independently shuffled copy of the persistent deck, an eight-card hand, four scoring plays, and three discard actions. Select one to five cards. A published Market Target is the only win condition: clear it by the end of your fourth hand. Market difficulty changes only those targets: Street is 80%, Market is 100%, and High Stakes is 125%.
+Each market gives you an independently shuffled copy of the persistent deck, an eight-card hand, four scoring plays, and three discard actions. Select one to five cards. A published Market Target is the only win condition: clear it by the end of your fourth hand. Market difficulty changes only those targets: Street is 82%, Market is 100%, and High Stakes is 160%.
 
 | Portfolio | Requirement | Multiplier |
 | --- | --- | ---: |
@@ -29,6 +29,10 @@ Each market gives you an independently shuffled copy of the persistent deck, an 
 Scoring is `(card chips + chip bonuses) × (base multiplier + multiplier bonuses) × multiplicative effects`.
 
 Winning opens the Night Market. Hire up to five illustrated Tycoon helpers, acquire deeds, renovate one deed by `+5` chips, liquidate one deed while the deck remains above 32 cards, or reroll the offers. You begin with `$4` and receive `$5 + interest` after each cleared market. Hired Tycoons stay visible at the centre of the table and apply their effects to matching portfolios.
+
+### City rules
+
+Assets that score are built in the city shown on the table. Three, six and ten different assets of one group raise that district to levels 1, 2 and 3, adding 5, 10 and 15 chips to each scoring card of that group. After markets 1, 3 and 5 the player picks one of three free city projects (`src/game/projects.ts`). Quick duels skip both systems, so existing duel codes score exactly as before.
 
 ## Development
 

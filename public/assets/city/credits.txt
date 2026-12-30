@@ -1,0 +1,32 @@
+City maps, landmarks and models
+
+Map data © OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+Open Database License 1.0 (ODbL)
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Local extracts from 29 and 30 December 2026. Coordinates projected to local
+metres, outlines simplified, roads clipped and roofs triangulated. Open
+3D city > Credits > Download map data for the exact adapted database in JSON.
+The city grid follows the player's cards. Building heights without survey
+data, colours and miniature landscaping are artistic interpretations.
+
+“Asia 3D Assets” by PandhuWibowo
+https://github.com/PandhuWibowo/asia-3d-assets
+Licensed under CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Revision 18cbf321df62de124f578debcb145adafcd57937
+Geometry extracted from GLB files and transformed, resized, simplified and
+recoloured for the game. Source textures omitted. See cc-by-4.0.txt.
+
+Jakarta models by ImmersiveMap contributors, licensed under CC0 1.0
+https://immersivemap.dev/models/in/jakarta/
+https://creativecommons.org/publicdomain/zero/1.0/
+Coordinates quantized, vertices merged, meshes simplified for distant views
+and materials recoloured. Individual sources follow.
+Stasiun Juanda https://immersivemap.dev/models/26107/16946/stasiun-juanda/
+Monumen Nasional https://immersivemap.dev/models/26107/16947/monumen-nasional/
+Telkom STO Gambir https://immersivemap.dev/models/26107/16947/telkom-sto-gambir/
+Stasiun Gambir https://immersivemap.dev/models/26107/16947/stasiun-gambir/
+Wisma 46 https://immersivemap.dev/models/26107/16949/wisma-46-way-334982528/
+Gama Tower https://immersivemap.dev/models/26108/16951/gama-tower-way-227727799/

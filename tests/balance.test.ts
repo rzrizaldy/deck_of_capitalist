@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MARKET_DIFFICULTY, MARKET_TARGETS, marketTarget, MAX_TYCOONS, priceFor, scoreHand } from '../src/game/engine';
+import { PROJECTS } from '../src/game/projects';
 import { createRun, gameReducer } from '../src/game/reducer';
-import type { Card, Difficulty, GameState, MarketModifier, Tycoon } from '../src/game/types';
+import type { Card, Difficulty, GameState, ProjectId } from '../src/game/types';
 
 /**
  * Headless balance harness.
@@ -38,11 +39,12 @@ function subsetsFor(size: number): number[][] {
   return cached;
 }
 
-function bestPlay(hand: Card[], tycoons: Tycoon[], modifier: MarketModifier): { cards: Card[]; total: number } {
+function bestPlay(state: GameState): { cards: Card[]; total: number } {
+  const { hand, tycoons } = state.player;
   let best: { cards: Card[]; total: number } = { cards: [], total: -1 };
   for (const indices of subsetsFor(hand.length)) {
     const cards = indices.map((index) => hand[index]);
-    const total = scoreHand(cards, tycoons, { modifier }).total;
+    const total = scoreHand(cards, tycoons, state).total;
     if (total > best.total) best = { cards, total };
   }
   return best;
@@ -65,24 +67,28 @@ function deadWeight(hand: Card[], keep: Card[]): Card[] {
  * `skilled` uses discards and buys helpers; `naive` never discards and never
  * shops, which brackets the range of play the targets have to survive.
  */
-type Policy = 'skilled' | 'naive';
+type Policy = 'skilled' | 'naive' | 'repeat' | 'variety' | 'bank';
 
 function playRound(state: GameState, policy: Policy): GameState {
-  let current = state;
+  let current = policy === 'repeat' || policy === 'variety'
+    ? gameReducer(state, { type:'SIGN', kind:policy }) : state;
   while (current.phase === 'playing' && current.player.handsLeft > 0) {
     const target = marketTarget(current.round, current.difficulty, current.modifier);
     const needed = Math.max(0, target - current.player.score);
+    if (policy === 'bank' && !needed && current.round < MARKET_TARGETS.length) {
+      return gameReducer(current, { type:'BANK' });
+    }
     const pace = needed / current.player.handsLeft;
-    let best = bestPlay(current.player.hand, current.player.tycoons, current.modifier);
+    let best = bestPlay(current);
 
     // Redraw while the best available hand is well short of the pace we need.
-    while (policy === 'skilled' && current.player.discardsLeft > 0 && best.total < pace * 0.85) {
+    while (policy !== 'naive' && current.player.discardsLeft > 0 && best.total < pace * 0.85) {
       const junk = deadWeight(current.player.hand, best.cards);
       if (!junk.length) break;
       const after = gameReducer(select(current, junk), { type: 'PLAYER_DISCARD' });
       if (after === current) break;
       current = after;
-      best = bestPlay(current.player.hand, current.player.tycoons, current.modifier);
+      best = bestPlay(current);
     }
 
     current = gameReducer(select(current, best.cards), { type: 'PLAYER_PLAY' });
@@ -91,9 +97,19 @@ function playRound(state: GameState, policy: Policy): GameState {
 }
 
 /** Spend down: cheapest useful Tycoon first, then renovate the best deed. */
-function shopTurn(state: GameState, policy: Policy): GameState {
+function shopTurn(state: GameState, policy: Policy, preferred?: ProjectId): GameState {
   let current = state;
   if (policy === 'naive') return gameReducer(current, { type: 'NEXT_ROUND' });
+  if (current.projectOffer?.length) {
+    // Favor flexible multipliers, then specialize in replays as the map fills.
+    const priority: ProjectId[] = [
+      ...(preferred ? [preferred] : []), 'tod', 'sentra', 'pasar-malam',
+      (current.city?.length ?? 0) >= 30 ? 'superblok' : 'kota-baru',
+      'cfd', 'kota-15', 'rusun', 'ring-road', 'kampung', 'pasar-tumpah', 'superblok', 'polder', 'kota-baru',
+    ];
+    const projectId = priority.find(id => current.projectOffer?.includes(id))!;
+    current = gameReducer(current, { type: 'CHOOSE_PROJECT', projectId });
+  }
   const offers = [...(current.shop?.tycoons ?? [])].sort((a, b) => a.cost - b.cost);
   for (const tycoon of offers) {
     if (current.player.tycoons.length >= MAX_TYCOONS) break;
@@ -110,11 +126,11 @@ function shopTurn(state: GameState, policy: Policy): GameState {
 
 interface RunOutcome { reached: number; won: boolean }
 
-function simulate(difficulty: Difficulty, seed: number, policy: Policy): RunOutcome {
+function simulate(difficulty: Difficulty, seed: number, policy: Policy, preferred?: ProjectId): RunOutcome {
   let state = createRun(difficulty, seed);
   for (let guard = 0; guard < 32; guard += 1) {
     if (state.phase === 'playing') { state = playRound(state, policy); continue; }
-    if (state.phase === 'shop') { state = shopTurn(state, policy); continue; }
+    if (state.phase === 'shop') { state = shopTurn(state, policy, preferred); continue; }
     break;
   }
   return { reached: state.phase === 'victory' ? MARKET_TARGETS.length : state.round - 1, won: state.phase === 'victory' };
@@ -122,15 +138,15 @@ function simulate(difficulty: Difficulty, seed: number, policy: Policy): RunOutc
 
 interface Report { difficulty: Difficulty; policy: Policy; clearedPerRound: number[]; winRate: number }
 
-function report(difficulty: Difficulty, policy: Policy): Report {
+function report(difficulty: Difficulty, policy: Policy, preferred?: ProjectId, runs = RUNS): Report {
   const clearedPerRound = new Array(MARKET_TARGETS.length).fill(0);
   let wins = 0;
-  for (let seed = 1; seed <= RUNS; seed += 1) {
-    const outcome = simulate(difficulty, seed * 7919, policy);
+  for (let seed = 1; seed <= runs; seed += 1) {
+    const outcome = simulate(difficulty, seed * 7919, policy, preferred);
     for (let round = 0; round < outcome.reached; round += 1) clearedPerRound[round] += 1;
     if (outcome.won) wins += 1;
   }
-  return { difficulty, policy, clearedPerRound: clearedPerRound.map((count) => count / RUNS), winRate: wins / RUNS };
+  return { difficulty, policy, clearedPerRound: clearedPerRound.map((count) => count / runs), winRate: wins / runs };
 }
 
 const DIFFICULTIES: Difficulty[] = ['casual', 'trader', 'tycoon'];
@@ -146,7 +162,7 @@ describe('market target balance', () => {
     };
     console.log([
       `\nbest-hand simulation, ${RUNS} deterministic seeds per difficulty`,
-      'skilled (uses discards + hires Tycoons):',
+      'skilled (discards, projects and Tycoons):',
       ...skilled.map(line),
       'naive (never discards, never shops):',
       ...naive.map(line),
@@ -159,11 +175,11 @@ describe('market target balance', () => {
     const [street, market, highStakes] = skilled;
     const [, naiveMarket] = naive;
     expect(street.winRate, 'Street skilled win rate').toBeGreaterThanOrEqual(0.75);
-    expect(street.winRate, 'Street skilled win rate').toBeLessThanOrEqual(0.9);
+    expect(street.winRate, 'Street skilled win rate').toBeLessThanOrEqual(0.88);
     expect(market.winRate, 'Market skilled win rate').toBeGreaterThanOrEqual(0.55);
-    expect(market.winRate, 'Market skilled win rate').toBeLessThanOrEqual(0.75);
-    expect(highStakes.winRate, 'High Stakes skilled win rate').toBeGreaterThanOrEqual(0.25);
-    expect(highStakes.winRate, 'High Stakes skilled win rate').toBeLessThanOrEqual(0.4);
+    expect(market.winRate, 'Market skilled win rate').toBeLessThanOrEqual(0.68);
+    expect(highStakes.winRate, 'High Stakes skilled win rate').toBeGreaterThanOrEqual(0.18);
+    expect(highStakes.winRate, 'High Stakes skilled win rate').toBeLessThanOrEqual(0.30);
     expect(naiveMarket.winRate, 'Market naive win rate').toBeLessThan(0.15);
   }, 120_000);
 
@@ -183,11 +199,31 @@ describe('market target balance', () => {
   it('has no single round that walls the run off', () => {
     skilled.forEach((result) => {
       result.clearedPerRound.forEach((rate, index) => {
-        if (index === 0) return;
-        const previous = result.clearedPerRound[index - 1];
-        if (previous < 0.05) return;
-        expect(rate / previous, `${result.difficulty} market ${index + 1} survival`).toBeGreaterThan(0.2);
+        const previous = index ? result.clearedPerRound[index - 1] : 1;
+        expect(rate / previous, `${result.difficulty} market ${index + 1} survival`).toBeGreaterThan(0.65);
       });
     });
   }, 120_000);
 });
+
+// Greedy play with no forward search. Compare optional decisions with the same
+// shuffles, hand evaluation, purchase order and discard policy as the baseline.
+it('keeps optional strategies viable without guaranteeing a Market win', () => {
+  for (const strategy of ['repeat', 'variety', 'bank'] as const) {
+    const rate = report('trader', strategy, undefined, process.env.DECK_PROJECT_SWEEP ? RUNS : 24).winRate;
+    console.log(strategy, Math.round(rate * 100) + '%');
+    expect(rate).toBeGreaterThan(0.25);
+    expect(rate).toBeLessThan(0.95);
+  }
+}, 120_000);
+
+// DECK_PROJECT_SWEEP=1 npx vitest run tests/balance.test.ts
+if (process.env.DECK_PROJECT_SWEEP) {
+  it('checks each first choice against the mean on identical Market seeds', () => {
+    const rates = PROJECTS.map(({ id }) => ({ id, rate: report('trader', 'skilled', id).winRate }));
+    const mean = rates.reduce((sum, p) => sum + p.rate, 0) / rates.length;
+    console.table(rates);
+    console.log('Mean', mean);
+    for (const { id, rate } of rates) expect(rate - mean, id).toBeLessThanOrEqual(0.12);
+  }, 120_000);
+}

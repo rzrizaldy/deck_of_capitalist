@@ -1,0 +1,73 @@
+/* The live city on the card table. Decorative, never in the way of a tap. */
+.city-stage {
+  position:relative; width:100%; height:100%; min-width:0; min-height:0; overflow:hidden;
+  pointer-events:none; user-select:none; contain:strict; container-type:size;
+}
+.city-stage .stage-view,.city-stage .stage-layer { position:absolute; inset:0; }
+.city-stage .stage-view {
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(transparent,#000 7% 90%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 9% 91%,transparent),linear-gradient(transparent,#000 7% 90%,transparent);
+  -webkit-mask-composite:source-in; mask-composite:intersect;
+}
+.city-stage canvas { position:absolute; inset:0; width:100%; height:100%; transform-origin:50% 72%; }
+.city-stage.noir canvas { filter:brightness(1.4); }
+.stage-layer > div { position:absolute; left:0; top:0; will-change:transform; }
+
+.stage-drop { --unit:24px; --roof:20px; }
+.stage-drop b {
+  position:absolute; width:calc(var(--unit) * .92); height:calc(var(--unit) * 1.24);
+  left:calc(var(--unit) * -.46); top:calc(var(--unit) * -1.1);
+  border-radius:calc(var(--unit) * .1); border:max(1px,calc(var(--unit) * .06)) solid #fff4d2;
+  background:var(--deed); opacity:0;
+  animation:stage-deed .3s cubic-bezier(.5,0,.9,.6) calc(var(--at) - .27s) both;
+}
+.stage-drop i {
+  position:absolute; width:calc(var(--unit) * .44); height:calc(var(--unit) * .34);
+  left:calc(var(--unit) * -.22); top:calc(var(--unit) * -.17);
+  border-radius:50%; background:#fff1cd; opacity:0;
+  animation:stage-dust .52s cubic-bezier(.12,.7,.3,1) var(--at) forwards;
+}
+.stage-drop strong {
+  position:absolute; left:0; bottom:var(--roof); white-space:nowrap; opacity:0;
+  font:800 clamp(11px,8cqh,19px)/1 "Manrope Variable",sans-serif; font-variant-numeric:tabular-nums;
+  color:#ffe38a; text-shadow:0 1px 0 #13291f,0 0 3px #13291f,0 0 6px #13291f;
+  animation:stage-points 1.15s cubic-bezier(.2,.8,.3,1) calc(var(--at) + .3s) both;
+}
+.noir .stage-drop i { background:#d9b8a4; }
+.noir .stage-drop strong { color:#ffc06b; text-shadow:0 1px 0 #150c18,0 0 3px #150c18,0 0 6px #150c18; }
+
+.stage-sign[hidden] { display:none; }
+.stage-sign i {
+  position:absolute; left:-5px; top:-13px; width:10px; height:10px; border-radius:50% 50% 50% 0;
+  rotate:-45deg; background:#ffd355; border:2px solid #fff8df; box-sizing:border-box;
+}
+.stage-sign span {
+  position:absolute; bottom:18px; left:0; translate:-50% 0; white-space:nowrap;
+  padding:.36em .8em .42em; border-radius:99px; background:#fff6d9; color:#143d35;
+  font:800 clamp(11px,9cqh,16px)/1.1 "Manrope Variable",sans-serif; box-shadow:0 2px 0 #0b2f2866;
+}
+.noir .stage-sign i { background:#ff8d4e; border-color:#ffe9cf; }
+.noir .stage-sign span { background:#2a1b2d; color:#ffd9ac; box-shadow:0 0 0 1px #ff9d5f77; }
+
+@keyframes stage-deed {
+  from { opacity:0; transform:translateY(calc(var(--unit) * -4.4)) rotate(-24deg); }
+  25% { opacity:1; }
+  88% { opacity:1; transform:none; }
+  to { opacity:0; transform:scale(1.35,.12); }
+}
+@keyframes stage-dust {
+  from { opacity:.95; transform:scale(.4); }
+  to { opacity:0; transform:translate(calc(var(--dx) * var(--unit)),calc(var(--dy) * var(--unit))) scale(1.25); }
+}
+@keyframes stage-points {
+  from { opacity:0; transform:translate(-50%,60%) scale(.6); }
+  22% { opacity:1; transform:translate(-50%,0) scale(1.12); }
+  38%,66% { opacity:1; transform:translate(-50%,-10%); }
+  to { opacity:0; transform:translate(-50%,-90%); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .city-stage .stage-view,.stage-sign span { animation:stage-in .3s ease-out; }
+  .stage-sign i { animation:stage-bob 1.1s ease-in-out 5 alternate; }
+  @keyframes stage-in { from { opacity:0; } }
+  @keyframes stage-bob { to { translate:0 -5px; } }
+}

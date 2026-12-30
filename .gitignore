@@ -7,3 +7,8 @@ tmp/
 npm-debug.log*
 server.log
 .DS_Store
+release/audio-source/
+
+# Built bundles go to itch, not Git (GitHub rejects files over 100 MB)
+release/*.zip
+__pycache__/

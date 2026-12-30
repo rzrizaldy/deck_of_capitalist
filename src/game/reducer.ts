@@ -1,7 +1,10 @@
+import { offerProjects } from './projects';
+import { buildLots } from './city';
 import {
-  allCards, awardRound, chooseMarketModifier, createPlayer, deckSize, discardCards, emptyState, generateShop,
+  advanceContract, gameTarget, allCards, awardRound, chooseMarketModifier, createPlayer, deckSize, discardCards, emptyState, generateShop,
   makeCard, playCards, prepareMarket, priceFor, replaceCard, marketTarget, MAX_ROUNDS, MAX_TYCOONS, MIN_DECK_SIZE,
 } from './engine';
+import { storage } from './storage';
 import { GROUPS, MARKET_MODIFIERS } from './data';
 import type { GameAction, GameEvent, GameState } from './types';
 
@@ -36,16 +39,27 @@ export function createRun(
     lastPlayerScore: null,
     lastPlayedCards: [],
     muted,
-    runScore: 0,
+    runScore: 0, city: [],
     reshuffles: 0,
   };
 }
 
 const RESHUFFLE_NOTE = 'Buangan diacak balik ke dek.';
 
+function uniqueId(state: GameState, base: string) {
+  const ids = new Set([...allCards(state.player), ...state.marketExile].map(card => card.instanceId));
+  let id = base;
+  for (let i = 2; ids.has(id); i++) id = base + '-' + i;
+  return id;
+}
+
 function completeRound(state: GameState, playerScore: GameState['lastPlayerScore']): GameState {
   const runScore = state.runScore + state.player.score;
-  const target = marketTarget(state.round, state.difficulty, state.modifier);
+  const target = gameTarget(state);
+  if (state.quick) {
+    return { ...state, phase: runScore >= target ? 'victory' : 'gameover',
+      runScore, lastPlayerScore: playerScore, selectedIds: [] };
+  }
   if (state.player.score < target) {
     return {
       ...state, phase: 'gameover', runScore, lastPlayerScore: playerScore,
@@ -64,6 +78,7 @@ function completeRound(state: GameState, playerScore: GameState['lastPlayerScore
   const generated = generateShop(player.tycoons, state.rngState);
   return {
     ...state, phase: 'shop', player, shop: generated.shop, rngState: generated.rngState,
+    projectOffer: offerProjects(state.seed, state.round, state.projects),
     runScore, selectedIds: [], lastPlayerScore: playerScore,
     events: event(state, 'system', 'Target tembus. Pasar Malam kebuka.'),
   };
@@ -72,12 +87,15 @@ function completeRound(state: GameState, playerScore: GameState['lastPlayerScore
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'NEW_RUN':
-      return { ...createRun(action.difficulty, action.seed, state.muted, action.companion), phase: 'intro' };
+      if (action.quick) return { ...createRun('trader',action.seed,state.muted,action.companion),
+        challenge:true, quick:true, rivalScore:action.rivalScore, phase:'intro' };
+      return { ...createRun(action.difficulty, action.seed, state.muted, action.companion), challenge: action.challenge, rivalScore: action.rivalScore, phase: 'intro' };
     case 'BEGIN_RUN':
       return state.phase === 'intro' ? { ...state, phase: 'playing' } : state;
     case 'LOAD':
       return {
         ...action.state,
+        muted: state.muted,
         difficulty: action.state.difficulty ?? 'trader',
         companion: action.state.companion ?? 'gemoy',
         modifier: action.state.modifier ?? emptyState().modifier,
@@ -92,8 +110,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, phase: 'menu', selectedIds: [] };
     case 'SET_MUTED':
       return { ...state, muted: action.muted };
+    case 'SELECT_PATTERN':
+      if (state.phase !== 'playing' || action.ids.length > 5 || new Set(action.ids).size !== action.ids.length ||
+          !action.ids.every(id => state.player.hand.some(card => card.instanceId === id))) return state;
+      return { ...state, selectedIds: [...action.ids] };
     case 'TOGGLE_CARD': {
       if (state.phase !== 'playing') return state;
+      if (!state.player.hand.some(card => card.instanceId === action.cardId)) return state;
       const exists = state.selectedIds.includes(action.cardId);
       if (!exists && state.selectedIds.length >= 5) return state;
       return { ...state, selectedIds: exists ? state.selectedIds.filter((id) => id !== action.cardId) : [...state.selectedIds, action.cardId] };
@@ -110,24 +133,47 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         };
       } catch { return state; }
     }
+    case 'SIGN': {
+      if (state.phase !== 'playing' || state.contract || state.lastPlayerScore || state.player.discardsLeft < 1) return state;
+      return { ...state, contract: { kind: action.kind, patterns: [], complete: false },
+        player: { ...state.player, discardsLeft: state.player.discardsLeft - 1 } };
+    }
+    case 'BANK': {
+      if (state.phase !== 'playing' || state.quick || state.round >= MAX_ROUNDS ||
+        state.player.score < marketTarget(state.round, state.difficulty, state.modifier)) return state;
+      const settled = completeRound(state, state.lastPlayerScore);
+      // Pay after interest, so the advertised payout is exact.
+      return { ...settled, banked: state.player.handsLeft,
+        player: { ...settled.player, cash: settled.player.cash + state.player.handsLeft, handsLeft: 0 } };
+    }
     case 'PLAYER_PLAY': {
       if (state.phase !== 'playing' || state.selectedIds.length === 0 || state.player.handsLeft < 1) return state;
       try {
-        const playerResult = playCards(state.player, state.selectedIds, state.rngState, { modifier: state.modifier });
+        const playerResult = playCards(state.player, state.selectedIds, state.rngState, state);
         const message = `Ngehit ${playerResult.score.total.toLocaleString()} lewat ${playerResult.score.handName}.`;
+        const played = state.player.hand.filter(card => state.selectedIds.includes(card.instanceId));
         const interim: GameState = {
           ...state,
-          player: playerResult.side,
+          contract: advanceContract(state.contract, playerResult.score.hand, playerResult.score.total),
+          player: !state.quick && playerResult.score.contractBonus && state.contract?.kind === 'variety'
+            ? { ...playerResult.side, cash: playerResult.side.cash + 2 } : playerResult.side,
           rngState: playerResult.rngState,
           selectedIds: [],
           lastPlayerScore: playerResult.score,
-          lastPlayedCards: state.player.hand.filter((card) => state.selectedIds.includes(card.instanceId)),
+          lastPlayedCards: played,
+          city: buildLots(state.city, played, state.modifier, playerResult.score.total,
+            !state.quick && state.projects?.includes('polder')),
           reshuffles: state.reshuffles + (playerResult.reshuffled ? 1 : 0),
           events: event(state, 'player', playerResult.reshuffled ? `${message} ${RESHUFFLE_NOTE}` : message),
         };
         if (playerResult.side.handsLeft === 0) return completeRound(interim, playerResult.score);
         return interim;
       } catch { return state; }
+    }
+    case 'CHOOSE_PROJECT': {
+      if (state.phase !== 'shop' || !state.shop || state.quick || !state.projectOffer?.includes(action.projectId) ||
+          state.projects?.includes(action.projectId)) return state;
+      return { ...state, projects: [...(state.projects ?? []), action.projectId], projectOffer: undefined };
     }
     case 'BUY_TYCOON': {
       if (state.phase !== 'shop' || !state.shop || state.player.tycoons.length >= MAX_TYCOONS) return state;
@@ -161,7 +207,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const selected = state.player.hand.filter((card) => state.selectedIds.includes(card.instanceId));
       const consume = (player: GameState['player'], message: string, extra: Partial<GameState> = {}): GameState => ({
         ...state, ...extra,
-        player: { ...player, consumables: player.consumables.filter((item) => item.id !== consumable.id) },
+        player: { ...player, consumables: player.consumables.filter((_, index) => index !== state.player.consumables.indexOf(consumable)) },
         events: event(state, 'player', message),
       });
       if (consumable.id === 'SERTIFIKAT') {
@@ -174,19 +220,19 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (consumable.id === 'NOTARIS') {
         if (selected.length !== 1) return state;
         const card = selected[0];
-        const copy = { ...card, instanceId: `${card.id}-notaris-${state.round}-${state.rngState}` };
+        const copy = { ...card, instanceId: uniqueId(state, `${card.id}-notaris-${state.round}-${state.rngState}`) };
         return consume({ ...state.player, discardPile: [...state.player.discardPile, copy] }, `Notaris menyalin ${card.name} ke dekmu.`, { selectedIds: [] });
       }
       if (consumable.id === 'PUNGLI') {
         const eligible = MARKET_MODIFIERS.filter((item) => item.id !== 'REKLAMASI' && item.id !== state.modifier.id);
         const index = state.rngState % eligible.length;
         const modifier = eligible[index];
-        return consume(state.player, `Pungli ganti event jadi ${modifier.name}.`, { modifier, rngState: (state.rngState * 1664525 + 1013904223) >>> 0 });
+        return consume({ ...state.player, drawPile: [...state.marketExile, ...state.player.drawPile] }, `Pungli ganti event jadi ${modifier.name}.`, { modifier, marketExile: [], rngState: (state.rngState * 1664525 + 1013904223) >>> 0 });
       }
       if (consumable.id === 'UANG_PELICIN') {
         return consume({ ...state.player, handsLeft: state.player.handsLeft + 1 }, 'Uang Pelicin beli satu tangan ekstra buat pasar ini.');
       }
-      if (selected.length !== 3) return state;
+      if (selected.length !== 3 || deckSize(state.player) + state.marketExile.length - 3 < MIN_DECK_SIZE) return state;
       const selectedIds = new Set(selected.map((card) => card.instanceId));
       const player = { ...state.player, hand: state.player.hand.filter((card) => !selectedIds.has(card.instanceId)) };
       return consume(player, 'Sita memusnahkan tiga aset. Dekmu kini lebih ramping.', { selectedIds: [] });
@@ -197,7 +243,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.player.cash < price) return state;
       // Contracts arrive already improved, so adding one is a deliberate power
       // spike rather than a strictly worse, deck-diluting vanilla draw.
-      const card = { ...makeCard(state.shop.acquisition, `player-market-${state.round}-${state.rngState}`), bonus: 8 };
+      const offer = makeCard(state.shop.acquisition, `player-market-${state.round}-${state.rngState}`);
+      const card = { ...offer, instanceId: uniqueId(state, offer.instanceId), bonus: 8 };
       return {
         ...state,
         player: { ...state.player, cash: state.player.cash - price, discardPile: [...state.player.discardPile, card] },
@@ -235,7 +282,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const paidPlayer = { ...state.player, cash: state.player.cash - state.shop.rerollCost };
       const generated = generateShop(paidPlayer.tycoons, state.rngState);
       return {
-        ...state, player: paidPlayer, shop: { ...generated.shop, rerollCost: state.shop.rerollCost + 1 },
+        ...state, player: paidPlayer, shop: { ...generated.shop, liquidated: state.shop.liquidated, renovations: state.shop.renovations, rerollCost: state.shop.rerollCost + 1 },
         rngState: generated.rngState, events: event(state, 'player', 'Stall diacak ulang.'),
       };
     }
@@ -244,7 +291,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const market = chooseMarketModifier(state.rngState);
       const playerReset = prepareMarket(state.player, market.rngState, market.modifier, state.marketExile);
       return {
-        ...state, phase: 'playing', round: state.round + 1, player: playerReset.side,
+        ...state, projectOffer: undefined, contract: undefined, banked: undefined, phase: 'playing', round: state.round + 1, player: playerReset.side,
         rngState: playerReset.rngState, modifier: market.modifier, marketExile: playerReset.exiled,
         shop: null, selectedIds: [], lastPlayerScore: null, lastPlayedCards: [],
         events: [{ id: `round-${state.round + 1}`, actor: 'system', message: `${market.modifier.name}: ${market.modifier.summary} Kejar ${marketTarget(state.round + 1, state.difficulty, market.modifier).toLocaleString()}.` }],
@@ -255,4 +302,4 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
   }
 }
 
-export const initialState = emptyState(typeof localStorage !== 'undefined' ? localStorage.getItem('doc-muted') === 'true' : false);
+export const initialState = emptyState(storage.getItem('doc-muted') === 'true');

@@ -1,0 +1,129 @@
+/* Districts and city projects. Sizes follow the shared --u canvas unit. */
+.game-screen .play-zone.has-districts { grid-template-rows:auto auto auto minmax(0,1fr) auto; }
+.play-zone > * { z-index:1; }
+.play-zone > .table-city { position:absolute; z-index:0; pointer-events:none; }
+.district-bar {
+  width:100%; display:flex; align-items:stretch; gap:calc(5 * var(--u)); padding:0; border:0; background:none; color:#fff7dd;
+  cursor:pointer; text-align:left; font:700 max(8px,calc(10.5 * var(--u)))/1.12 "Manrope Variable",sans-serif;
+}
+.district {
+  position:relative; overflow:hidden; flex:1 1 0; min-width:0; display:flex; align-items:center; gap:.5em;
+  min-height:calc(31 * var(--u)); padding:.22em .4em .38em; border-radius:calc(7 * var(--u));
+  background:#0a1220d4; border:1px solid color-mix(in srgb,var(--paint) 45%,transparent);
+}
+.district > b {
+  flex:none; width:1.75em; height:1.75em; display:grid; place-items:center; border-radius:.35em;
+  font:700 1.05em/1 "DM Mono",monospace; background:color-mix(in srgb,var(--paint) 38%,#0b1b1d); color:#ffffffb8;
+}
+.district.active > b { background:var(--paint); color:var(--ink); }
+.district > span { min-width:0; display:grid; gap:.1em; }
+.district em { font-style:normal; overflow-wrap:anywhere; }
+.district small { display:flex; align-items:center; gap:.15em; font:500 .94em/1.1 "DM Mono",monospace; color:#cfe6dc; }
+.district.active small { color:var(--foil); }
+.district small svg { width:1em; height:1em; }
+.district > i { position:absolute; left:0; right:0; bottom:0; height:calc(2.5 * var(--u)); background:#ffffff1c; }
+.district > i::after { content:""; display:block; height:100%; width:var(--fill); background:var(--paint); transition:width .35s ease-out; }
+.district.rising { border-color:var(--mint); box-shadow:0 0 calc(10 * var(--u)) color-mix(in srgb,var(--mint) 45%,transparent); }
+.district.rising small { color:var(--mint); }
+.district-bar:hover .district { background:#16213aee; }
+.project-stamps { flex:none; display:flex; align-items:center; gap:calc(3 * var(--u)); }
+.project-stamps img { width:calc(29 * var(--u)); height:calc(29 * var(--u)); object-fit:cover; border-radius:calc(6 * var(--u)); border:1px solid var(--foil); }
+
+.district-toast {
+  position:absolute; z-index:20 !important; left:50%; bottom:calc(14 * var(--u)); translate:-50% 0; display:flex; align-items:center; gap:.7em; white-space:nowrap;
+  padding:.5em .9em .5em .55em; border-radius:calc(10 * var(--u)); background:var(--paint); color:var(--ink); pointer-events:none;
+  font:800 max(11px,calc(14 * var(--u)))/1.15 "Manrope Variable",sans-serif; box-shadow:0 calc(5 * var(--u)) calc(18 * var(--u)) #000a,inset 0 1px #fff6;
+}
+.district-toast b { width:1.9em; height:1.9em; display:grid; place-items:center; border-radius:.4em; background:#0b1a1c; color:#ffe49a; font-family:"DM Mono",monospace; }
+.district-toast span { display:grid; }
+.district-toast small { font-size:.82em; }
+
+.city-plan .modal-body { display:grid; gap:calc(8 * var(--u)); align-content:start; font-size:max(11px,calc(12.5 * var(--u))); }
+.city-plan p { margin:0; line-height:1.4; }
+.city-plan h3 { margin:.3em 0 0; }
+.plan-districts { display:grid; grid-template-columns:repeat(auto-fit,minmax(calc(215 * var(--u)),1fr)); gap:calc(7 * var(--u)); }
+.plan-districts > div { display:flex; align-items:center; gap:.7em; padding:.5em; border-radius:8px; border:1px solid color-mix(in srgb,var(--paint) 60%,transparent); }
+.plan-districts b { flex:none; width:2em; height:2em; display:grid; place-items:center; border-radius:.4em; background:var(--paint); color:var(--ink); font-family:"DM Mono",monospace; }
+.plan-districts span { display:grid; gap:.1em; }
+.city-plan small { font-size:max(10px,.9em); line-height:1.3; color:inherit; opacity:.9; }
+
+.project-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:calc(12 * var(--u)); }
+.project-card {
+  height:100%; display:grid; grid-template-rows:auto auto 1fr auto; overflow:hidden; border-radius:calc(12 * var(--u));
+  border:calc(2 * var(--u)) solid #f3d58c; background:#141a2c; color:#fff6dd; text-align:center;
+}
+.project-card img { width:100%; height:calc(118 * var(--u)); object-fit:cover; object-position:center 60%; border-bottom:calc(2 * var(--u)) solid #f3d58c; }
+.city-plan .project-card img { height:calc(62 * var(--u)); }
+.project-card h3 { margin:calc(9 * var(--u)) .5em 0; font:900 max(12px,calc(17 * var(--u)))/1.1 "Manrope Variable",sans-serif; color:#ffe49a; text-wrap:balance; }
+.project-card p { margin:calc(6 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u)); font-size:max(10px,calc(13 * var(--u))); line-height:1.35; text-wrap:balance; }
+.project-card button.primary { margin:0 calc(12 * var(--u)) calc(14 * var(--u)); min-height:calc(42 * var(--u)); font-size:max(11px,calc(14 * var(--u))); display:grid; place-items:center; }
+.project-card button svg { width:1.5em; height:1.5em; }
+.game-frame .project-backdrop { background:radial-gradient(ellipse at 50% 35%,#2b2347f5,#05070ffa 78%); }
+.project-picker { width:min(94%,calc(760 * var(--u))); max-height:98%; overflow:auto; display:grid; gap:calc(10 * var(--u)); justify-items:center; color:#fff6dd; outline:none; }
+.project-picker header { text-align:center; display:grid; gap:calc(3 * var(--u)); }
+.project-picker header small { color:#a5f0ce; font:500 max(10px,calc(12 * var(--u))) "DM Mono",monospace; }
+.project-picker h2 { margin:0; font:900 calc(27 * var(--u))/1.1 "Manrope Variable",sans-serif; color:#ffe49a; }
+.project-picker header p { margin:0; font-size:max(10px,calc(12.5 * var(--u))); }
+.project-skip { border:0; background:none; color:#cfe6dc; text-decoration:underline; padding:.5em 1em; font:700 max(11px,calc(12.5 * var(--u))) "Manrope Variable",sans-serif; cursor:pointer; }
+.shop-screen .project-return {
+  position:absolute; z-index:6; left:50%; bottom:calc(11 * var(--u)); translate:-50% 0; display:flex; align-items:center; gap:.5em; cursor:pointer;
+  padding:.7em 1.1em; border-radius:calc(8 * var(--u)); border:1px solid #fff0b2; background:#5c2536; color:#fff3c8; font:800 max(11px,calc(12.5 * var(--u))) "Manrope Variable",sans-serif;
+}
+.project-return svg { width:1.3em; height:1.3em; }
+
+/* Bonuses are called out one at a time, right above the running total. */
+.tally-bonus { min-height:calc(27 * var(--u)); display:grid; place-items:center; }
+.bonus-ticket {
+  display:inline-flex; align-items:center; gap:.55em; padding:.25em .35em .25em .75em; border-radius:99px; background:#071a1ce8; color:#fff3cd;
+  border:1px solid #f4d993; font:800 max(10px,calc(13.5 * var(--u)))/1.2 "Manrope Variable",sans-serif;
+}
+.bonus-ticket b { padding:.15em .5em; border-radius:99px; color:#fff; font-family:"DM Mono",monospace; }
+.bonus-ticket .chips { background:#217abe; }
+.bonus-ticket .mult { background:#d74538; }
+.bonus-ticket .xmult { background:#8a4cc4; }
+.bonus-ticket.from-district { border-color:#92f8cb; }
+.bonus-ticket.from-project { border-color:#ffb95e; background:#3b2208ee; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .district > b { animation:tap-in .4s ease-out; }
+  .bonus-ticket { animation:bonus-hit .2s cubic-bezier(.13,.87,.28,1.26) both; }
+  .district-toast { animation:toast-ride 2.2s cubic-bezier(.2,.9,.25,1) both; }
+  .picking > div { animation:project-deal .5s cubic-bezier(.16,1.1,.3,1) backwards; transition:opacity .25s,scale .3s,translate .3s; }
+  .picking > div:nth-child(2) { animation-delay:.09s; }
+  .picking > div:nth-child(3) { animation-delay:.18s; }
+  .picking:not(.done) > div:hover { translate:0 calc(-6 * var(--u)); rotate:-.6deg; }
+  .picking.done > div:not(.chosen) { scale:.9; }
+  .picking.done > .chosen { scale:1.06; }
+}
+.picking.done > div:not(.chosen) { opacity:.25; }
+.picking.done > .chosen .project-card { box-shadow:0 0 calc(40 * var(--u)) #ffd46fb0; }
+@keyframes bonus-hit { from { transform:translateY(60%) scale(1.25) rotate(-3deg); opacity:0 } }
+@keyframes toast-ride { 0% { transform:translateY(150%) scale(.8); opacity:0 } 12%,84% { transform:none; opacity:1 } 100% { transform:translateY(-40%); opacity:0 } }
+@keyframes project-deal { from { opacity:0; translate:0 60%; rotate:7deg } }
+
+/* The live city sits under the table. After a score the panels step aside for it. */
+.play-zone > .table-city { inset:0; opacity:.34; transition:opacity .3s; }
+.play-zone.has-districts .played-tray { display:none; }
+.play-zone > :is(.market-desk,.score-formula,.district-bar,.table-center) { transition:opacity .28s,translate .32s cubic-bezier(.2,.8,.2,1); }
+.play-zone.showcase > .table-city { opacity:1; }
+.play-zone.showcase > :is(.market-desk,.score-formula,.table-center) { opacity:0; translate:0 calc(-10 * var(--u)); }
+.play-zone.showcase > .district-bar { translate:0 calc(-146 * var(--u)); }
+.has-districts .market-desk > :is(.market-target,.market-modifier) { background:#0b1322d9; }
+.has-districts .market-desk > .contract-ticket { background:linear-gradient(118deg,#40301cf2,#1b1518f2); }
+.has-districts > .score-formula { background:#0b1322eb; }
+.city-gain {
+  position:absolute; z-index:3; left:calc(20 * var(--u)); bottom:calc(16 * var(--u)); display:grid; pointer-events:none; color:#fff6dd;
+  font:700 max(10px,calc(12 * var(--u)))/1.2 "Manrope Variable",sans-serif; text-shadow:0 2px 6px #000b;
+}
+.city-gain b { color:var(--foil); font:900 calc(27 * var(--u))/1.1 "Manrope Variable",sans-serif; }
+.city-worth { margin:0; }
+.city-worth b { white-space:nowrap; }
+@media (prefers-reduced-motion:no-preference) { .city-gain { animation:reveal .3s ease-out backwards; } }
+
+.companion-bubble.shout { background:linear-gradient(#ffe895,#f3bd4d); }
+.game-screen .companion-bubble.shout span { font-weight:900; color:#2a1a08; }
+.companion-bubble.shout b { color:#7d3515; }
+.shop-screen .shop-heading p.shout { color:#ffe28a; font-weight:900; }
+.ending-voice { display:flex; align-items:center; justify-content:center; gap:.6em; margin:0; font-weight:900; font-size:max(11px,calc(14 * var(--u))); }
+.ending-voice img { height:calc(40 * var(--u)); width:calc(40 * var(--u)); object-fit:cover; object-position:top; border-radius:50%; background:#dff3e6; }
+@media (prefers-reduced-motion:no-preference) { .companion-bubble.shout,.ending-voice { animation:bonus-hit .28s cubic-bezier(.13,.87,.28,1.26) both; } }

@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800&display=swap');
 
 /* ==========================================================================
    Deck of Capitalist — single-pass stylesheet.
@@ -8,7 +7,7 @@
    ========================================================================== */
 
 :root {
-  font-family: Manrope, system-ui, sans-serif;
+  font-family: "Manrope Variable", system-ui, sans-serif;
   color: #f6f0df;
   background: #04070a;
   font-synthesis: none;
@@ -80,7 +79,7 @@ button:disabled { cursor: not-allowed; filter: grayscale(.7); opacity: .42; }
 .language-switch { display: inline-flex; overflow: hidden; border: 1px solid rgba(241,197,99,.48); border-radius: 999px; background: rgba(2,10,12,.72); }
 .language-switch button { min-width: 34px; border: 0; padding: 6px 8px; background: transparent; color: #bfbdad; font: 700 10px 'DM Mono', monospace; cursor: pointer; }
 .language-switch button.active { background: #e5b84f; color: #171006; }
-.menu-brand .language-switch { position: absolute; top: calc(15 * var(--u)); left: calc(18 * var(--u)); z-index: 2; }
+.menu-brand .language-switch { position: absolute; top: 0; right: calc(10 * var(--u)); z-index: 2; }
 
 /* Reads as a deliberate canvas rather than a page that failed to fill. */
 @media (min-width: 1200px) {
@@ -979,22 +978,7 @@ kbd { border: 1px solid #3b4852; background: #121b23; border-radius: 4px; paddin
 .stage-total .cascade-total { animation: total-print .42s cubic-bezier(.2, .9, .25, 1) both; }
 /* =========================================================== portrait gate */
 
-.portrait-gate { display: none; }
-@media (orientation: portrait) and (max-width: 900px) {
-  .portrait-gate {
-    position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; align-content: center;
-    text-align: center; padding: 2rem; background: #05080d url('/assets/generated/table-jakarta.webp') center/cover;
-  }
-  .portrait-gate::before { content: ''; position: absolute; inset: 0; background: rgba(3, 6, 10, .88); }
-  .portrait-gate > * { position: relative; }
-  .portrait-gate svg { width: 58px; height: 58px; color: var(--gold); animation: rotate-hint 2s ease-in-out infinite; }
-  .portrait-gate h2 { margin: 1rem 0 .25rem; font-size: 2rem; }
-  .portrait-gate p { max-width: 330px; color: #a6b1b6; line-height: 1.5; }
-}
 
-/* ============================================================= keyframes */
-
-@keyframes rotate-hint { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(90deg); } }
 @keyframes briefing-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes target-arrive { from { opacity: 0; transform: translateY(-7px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes card-deal { from { opacity: 0; transform: translateY(20px) rotate(2deg) scale(.96); } to { opacity: 1; } }

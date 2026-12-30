@@ -91,7 +91,7 @@ describe('campaign reducer', () => {
     market = gameReducer(market, { type: 'BUY_CONSUMABLE', consumableId: second.id });
     expect(market.player.consumables).toHaveLength(2);
 
-    const playing = { ...market, phase: 'playing' as const, selectedIds: [market.player.hand[0].instanceId], player: { ...market.player, consumables: [{ id: 'SERTIFIKAT', name: 'Sertifikat', description: '', cost: 3, art: 'sertifikat' }] } };
+    const playing: GameState = { ...market, phase: 'playing' as const, selectedIds: [market.player.hand[0].instanceId], player: { ...market.player, consumables: [{ id: 'SERTIFIKAT', name: 'Sertifikat', description: '', cost: 3, art: 'sertifikat' }] } };
     const original = playing.player.hand[0];
     const retitled = gameReducer(playing, { type: 'USE_CONSUMABLE', consumableId: 'SERTIFIKAT' });
     expect(retitled.player.hand.find((card) => card.instanceId === original.instanceId)?.group).not.toBe(original.group);

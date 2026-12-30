@@ -1,25 +1,30 @@
 {
   "name": "deck-of-capitalist",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/pack-assets.mjs",
     "lint": "eslint src tests --ext .ts,.tsx --report-unused-disable-directives --max-warnings 0",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check": "npm run lint && npm run test && npm run build",
-    "preview": "vite preview"
+    "check": "tsc --noEmit && npm run lint && npm run test && npm run build",
+    "bundle:itch": "npm run build && mkdir -p release && cd dist && zip -qrXFS ../release/deck-of-capitalist-2.2.0.zip . -x \"*.DS_Store\"",
+    "preview": "vite preview",
+    "screenshots:itch": "DECK_STILLS=release/store-2.1 npm run test:e2e -- artwork.spec.ts city.spec.ts atlas.spec.ts quick.spec.ts portraits.spec.ts score.spec.ts"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource/dm-mono": "^6.0.0",
     "lucide-react": "^0.330.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.54.1",
+    "@types/node": "^22.20.8",
     "@types/react": "^18.2.56",
     "@types/react-dom": "^18.2.19",
     "@typescript-eslint/eslint-plugin": "^8.38.0",

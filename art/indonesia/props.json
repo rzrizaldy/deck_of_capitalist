@@ -1,0 +1,149 @@
+{
+  "credit": "Asia 3D Assets by PandhuWibowo",
+  "repository": "https://github.com/PandhuWibowo/asia-3d-assets",
+  "revision": "18cbf321df62de124f578debcb145adafcd57937",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "changes": "Extracted geometry, flattened transforms, simplified and recoloured. Textures omitted.",
+  "files": [
+    {
+      "path": "assets/buildings/warung/warung_lod2.glb",
+      "sha256": "b410a5d293653e721d536b017bfd38a056927fb0942d45024019fca5de67c8cd"
+    },
+    {
+      "path": "assets/buildings/coffee_shop_corner/coffee_shop_corner_lod2.glb",
+      "sha256": "1e3acf5dd4b8248b74ac10a87a745967da051b3d3c47be59feda4e5c2051d37b"
+    },
+    {
+      "path": "assets/buildings/colonial_corner_building/colonial_corner_building_lod2.glb",
+      "sha256": "53eed0159d180f523b593c85ed7235b8c17d310f8b118b4078119799f0a96ff1"
+    },
+    {
+      "path": "assets/buildings/cluster_house/cluster_house_lod2.glb",
+      "sha256": "1128efa2c2a551cb864ee8fd0ce36723205cae381a4cdd0b92d793047fd9d72e"
+    },
+    {
+      "path": "assets/buildings/kampung_house/kampung_house_lod2.glb",
+      "sha256": "922b352266b0a68508af719547003b1de57692268d20ffe260fe39811c75248b"
+    },
+    {
+      "path": "assets/buildings/joglo/joglo_lod2.glb",
+      "sha256": "cbd7d33f72831b405e86ed0cb308bc776109e1364f0ced39bd5755fc6d026612"
+    },
+    {
+      "path": "assets/buildings/market_stall/market_stall_lod2.glb",
+      "sha256": "17d8579c3623ffc746879e6f55d8b8dd169ec063bd0d77430f679222875252b9"
+    },
+    {
+      "path": "assets/buildings/shophouse/shophouse_lod2.glb",
+      "sha256": "e79b22a29105afd8d1e44a333860b8462d169e0141b4f13d216370876343a230"
+    },
+    {
+      "path": "assets/buildings/coffee_shop_glass/coffee_shop_glass_lod2.glb",
+      "sha256": "138795bef1e7cee7100100c00004dfdfd08f5b9e3ef8ba1327f8d85b94bf1071"
+    },
+    {
+      "path": "assets/buildings/old_trading_house/old_trading_house_lod2.glb",
+      "sha256": "825681a92d47bcf58454a5c9369268b169ba2957027bfc09b1511ea448ee90ca"
+    },
+    {
+      "path": "assets/buildings/colonial_house/colonial_house_lod2.glb",
+      "sha256": "01bf10a6652b69e5a240c91526d498c991978ad2e40507dcaa0cd690dec994d4"
+    },
+    {
+      "path": "assets/buildings/pecel_lele_tent/pecel_lele_tent_lod2.glb",
+      "sha256": "d5ba5cfd190df770d9a91f8095be1f711ac22057ef41ae0e5b4f5671c5447ff8"
+    },
+    {
+      "path": "assets/buildings/minimarket/minimarket_lod2.glb",
+      "sha256": "554bd5f948803f0de113a59ccbf8afaa5181712e64e1ce2fa6637a6886e041fb"
+    },
+    {
+      "path": "assets/buildings/fuel_station/fuel_station_lod2.glb",
+      "sha256": "317ea4cb4bb0a25110077a5017c75dccaff5f416479b4d79f5139a41e1dea06f"
+    },
+    {
+      "path": "assets/buildings/paddy_hut/paddy_hut_lod2.glb",
+      "sha256": "09a73149d927cf36c7cac882f52f178aeb11bbd8307b773c2e90dda2a363c9d0"
+    },
+    {
+      "path": "assets/market/market_umbrella/market_umbrella_lod2.glb",
+      "sha256": "8414f63534dfe221b97117855aee8860c89eafefde0dce7e2378db4043f25c2c"
+    },
+    {
+      "path": "assets/buildings/coffee_kiosk/coffee_kiosk_lod2.glb",
+      "sha256": "807a873291bafb8c8eae66bb4370c1522cf1a2eded1b7be153804714dea01392"
+    },
+    {
+      "path": "assets/landmarks/ampera_bridge/ampera_bridge_lod2.glb",
+      "sha256": "e8f18f84d8094c9ac6366e82327fa32874e8531514b686d267196d5b48d6d4d3"
+    },
+    {
+      "path": "assets/landmarks/gedung_sate/gedung_sate_lod2.glb",
+      "sha256": "bfce5de89629c0a73a5307ba6d18f01d224b45f09742432edc089bf5825c66e7"
+    },
+    {
+      "path": "assets/landmarks/lawang_sewu/lawang_sewu_lod2.glb",
+      "sha256": "545f3111793a97791af7841cb5facb1592d1ae49b384a6d308761f1fe0d0f8f2"
+    },
+    {
+      "path": "assets/landmarks/gbk_stadium/gbk_stadium_lod2.glb",
+      "sha256": "105424d9c8ec5f606072b8493a15ddbdd9a7198308c21218cf3dae17604a519f"
+    },
+    {
+      "path": "assets/landmarks/borobudur/borobudur_lod2.glb",
+      "sha256": "2cadf5b3d96f5c476948e54e5904a6a124b52e783471fad17cb76b0440cb3adf"
+    },
+    {
+      "path": "assets/vehicles/angkot/angkot_lod2.glb",
+      "sha256": "9fabf7e929c2275e17b534a4c57e912533b888b88144b7441af8e092a63b60af"
+    },
+    {
+      "path": "assets/vehicles/becak/becak_lod2.glb",
+      "sha256": "92af62e06f39dbae3287e608c7bfbbc2f1aa6c380323ae849a7aeb3dd1f74f92"
+    },
+    {
+      "path": "assets/vehicles/city_bus/city_bus_lod2.glb",
+      "sha256": "986796e2a047d0d50a944944d500fac1eaad3723d68bdd85d89cb3d9881b6c74"
+    },
+    {
+      "path": "assets/vehicles/pickup_truck/pickup_truck_lod2.glb",
+      "sha256": "fe40886e4bec5d0285d0430509330e64da377684bd254c9a20202b128d23a998"
+    },
+    {
+      "path": "assets/nature/coconut_palm/coconut_palm_lod2.glb",
+      "sha256": "cec8f436233d2588ab55132cc958a1508c8003e7fb3310db18c4d4d0fdb1334f"
+    },
+    {
+      "path": "assets/vehicles/motor_yacht/motor_yacht_lod2.glb",
+      "sha256": "d1efe7e1eb0bff5d3910185a0842b4bc1b3018a4023169c3f2d60722ee3a4e95"
+    },
+    {
+      "path": "assets/vehicles/bakso_cart/bakso_cart_lod2.glb",
+      "sha256": "cf3f90201aacded8900084d6f3fff09c1e5dcecdc0967c48aa1bcecd9c14aa19"
+    },
+    {
+      "path": "assets/nature/rain_tree/rain_tree_lod2.glb",
+      "sha256": "60fcdac1f449c68c7d88c01c7835911cd7c9b7761072552a0399f69206e0273b"
+    },
+    {
+      "path": "assets/nature/banana_plant/banana_plant_lod2.glb",
+      "sha256": "8d8f56d2d0665c77d9f387efb9fc4c6862cb35b85363def452852475ee5e74af"
+    },
+    {
+      "path": "assets/vehicles/delman/delman_lod2.glb",
+      "sha256": "d96cd755b0d9c81e7a2bc2d9e0fa6d349bf28c0f3701b35bb2a2b303c6202f72"
+    },
+    {
+      "path": "assets/buildings/cluster_gate/cluster_gate_lod2.glb",
+      "sha256": "343e20e9390c0b63e92b9107eef813d2b44276a3f683790a5f1c8b3a09039d94"
+    },
+    {
+      "path": "assets/vehicles/intercity_bus/intercity_bus_lod2.glb",
+      "sha256": "255057151fd2ad8f25a44b38687510e546df00d3f9f9f20fb997f08a1cbb7a4b"
+    },
+    {
+      "path": "assets/buildings/colonial_long_block/colonial_long_block_lod2.glb",
+      "sha256": "dbd9868ad503f478f1c19292c30ed258dd24c198c2dbe8fbc76f4f36773c1400"
+    }
+  ]
+}

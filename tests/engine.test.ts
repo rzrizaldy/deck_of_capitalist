@@ -12,9 +12,9 @@ const card = (group: GroupKey, rank = 1, templateId = `${group.toLowerCase()}-${
 
 describe('authoritative scoring engine', () => {
   it('scales published market targets by difficulty only', () => {
-    expect(marketTarget(1, 'casual')).toBe(1740);
+    expect(marketTarget(1, 'casual')).toBe(2300);
     expect(marketTarget(1, 'trader')).toBe(2800);
-    expect(marketTarget(1, 'tycoon')).toBe(7000);
+    expect(marketTarget(1, 'tycoon')).toBe(4480);
     expect(marketTarget(8, 'casual')).toBeLessThan(marketTarget(8, 'trader'));
     expect(marketTarget(8, 'trader')).toBeLessThan(marketTarget(8, 'tycoon'));
   });

@@ -1,0 +1,280 @@
+[
+  {
+    "id": "15/26107/16946/stasiun-juanda",
+    "name": "Stasiun Juanda",
+    "lat": -6.16653558,
+    "lon": 106.83040717,
+    "osm": [
+      {
+        "type": "way",
+        "id": 28705577
+      }
+    ],
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "credit": "ImmersiveMap contributors",
+    "updated": "2026-11-26T09:16:34.679Z",
+    "url": "https://immersivemap.dev/api/models/files/0293d050f3a8dab90ec7ba6a42b7a932b1b7c70d16a8e9001e5b343e767ccb7c.glb",
+    "sha256": "0293d050f3a8dab90ec7ba6a42b7a932b1b7c70d16a8e9001e5b343e767ccb7c",
+    "page": "https://immersivemap.dev/models/26107/16946/stasiun-juanda/"
+  },
+  {
+    "id": "15/26107/16947/monumen-nasional",
+    "name": "Monumen Nasional",
+    "lat": -6.17539916,
+    "lon": 106.82716564,
+    "osm": [
+      {
+        "type": "relation",
+        "id": 15666838
+      },
+      {
+        "type": "relation",
+        "id": 15668337
+      },
+      {
+        "type": "relation",
+        "id": 15670056
+      },
+      {
+        "type": "relation",
+        "id": 15670057
+      },
+      {
+        "type": "relation",
+        "id": 15670058
+      },
+      {
+        "type": "relation",
+        "id": 15670059
+      },
+      {
+        "type": "relation",
+        "id": 15682217
+      },
+      {
+        "type": "way",
+        "id": 1158462164
+      },
+      {
+        "type": "way",
+        "id": 1158713744
+      },
+      {
+        "type": "way",
+        "id": 1158713745
+      },
+      {
+        "type": "way",
+        "id": 1158713746
+      },
+      {
+        "type": "way",
+        "id": 1158713749
+      },
+      {
+        "type": "way",
+        "id": 1158713753
+      },
+      {
+        "type": "way",
+        "id": 1158713757
+      },
+      {
+        "type": "way",
+        "id": 1158719601
+      },
+      {
+        "type": "way",
+        "id": 1158725232
+      },
+      {
+        "type": "way",
+        "id": 1158742010
+      },
+      {
+        "type": "way",
+        "id": 1158742900
+      },
+      {
+        "type": "way",
+        "id": 1158893328
+      },
+      {
+        "type": "way",
+        "id": 1158893330
+      },
+      {
+        "type": "way",
+        "id": 1159010963
+      },
+      {
+        "type": "way",
+        "id": 1159018071
+      },
+      {
+        "type": "way",
+        "id": 1159018073
+      },
+      {
+        "type": "way",
+        "id": 1159018076
+      },
+      {
+        "type": "way",
+        "id": 1159018079
+      },
+      {
+        "type": "way",
+        "id": 1159084249
+      },
+      {
+        "type": "way",
+        "id": 1159084250
+      },
+      {
+        "type": "way",
+        "id": 1159084251
+      },
+      {
+        "type": "way",
+        "id": 1159084252
+      },
+      {
+        "type": "way",
+        "id": 1159084253
+      },
+      {
+        "type": "way",
+        "id": 1159084254
+      },
+      {
+        "type": "way",
+        "id": 1159084255
+      },
+      {
+        "type": "way",
+        "id": 1159084256
+      },
+      {
+        "type": "way",
+        "id": 1159084257
+      },
+      {
+        "type": "way",
+        "id": 1159630799
+      },
+      {
+        "type": "way",
+        "id": 1174760263
+      }
+    ],
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "credit": "ImmersiveMap contributors",
+    "updated": "2026-11-26T09:16:37.135Z",
+    "url": "https://immersivemap.dev/api/models/files/ab4aab8e912d95e6dcc9769b4c111cf3109da047d5ba3a5521242b9b16709c43.glb",
+    "sha256": "ab4aab8e912d95e6dcc9769b4c111cf3109da047d5ba3a5521242b9b16709c43",
+    "page": "https://immersivemap.dev/models/26107/16947/monumen-nasional/"
+  },
+  {
+    "id": "15/26107/16947/telkom-sto-gambir",
+    "name": "Telkom STO Gambir",
+    "lat": -6.18124272,
+    "lon": 106.82621062,
+    "osm": [
+      {
+        "type": "way",
+        "id": 229033908
+      }
+    ],
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "credit": "ImmersiveMap contributors",
+    "updated": "2026-11-26T09:16:37.266Z",
+    "url": "https://immersivemap.dev/api/models/files/675cfe663e452e85d9b44ff60b8c23dde7401422fd90f705603a7be66b2b1447.glb",
+    "sha256": "675cfe663e452e85d9b44ff60b8c23dde7401422fd90f705603a7be66b2b1447",
+    "page": "https://immersivemap.dev/models/26107/16947/telkom-sto-gambir/"
+  },
+  {
+    "id": "15/26107/16947/stasiun-gambir",
+    "name": "Stasiun Gambir",
+    "lat": -6.17658113,
+    "lon": 106.83061077,
+    "osm": [
+      {
+        "type": "way",
+        "id": 28702844
+      }
+    ],
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "credit": "ImmersiveMap contributors",
+    "updated": "2026-11-26T09:16:37.619Z",
+    "url": "https://immersivemap.dev/api/models/files/78b0598979a51713b9dbaf8d9fc09509c6af2a9473636f36bc33f298f679a188.glb",
+    "sha256": "78b0598979a51713b9dbaf8d9fc09509c6af2a9473636f36bc33f298f679a188",
+    "page": "https://immersivemap.dev/models/26107/16947/stasiun-gambir/"
+  },
+  {
+    "id": "15/26107/16949/wisma-46-way-334982528",
+    "name": "Wisma 46",
+    "lat": -6.20375488,
+    "lon": 106.82013538,
+    "osm": [
+      {
+        "type": "way",
+        "id": 334982528
+      },
+      {
+        "type": "way",
+        "id": 369448294
+      },
+      {
+        "type": "way",
+        "id": 849992573
+      },
+      {
+        "type": "way",
+        "id": 880335130
+      }
+    ],
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "credit": "ImmersiveMap contributors",
+    "updated": "2026-12-28T15:08:06.019Z",
+    "url": "https://immersivemap.dev/api/models/files/153b35fcf2931c749105477a9e7f205626ff2736eb5c35f067db1e5ed2734188.glb",
+    "sha256": "153b35fcf2931c749105477a9e7f205626ff2736eb5c35f067db1e5ed2734188",
+    "page": "https://immersivemap.dev/models/26107/16949/wisma-46-way-334982528/"
+  },
+  {
+    "id": "15/26108/16951/gama-tower-way-227727799",
+    "name": "Gama Tower",
+    "lat": -6.22395485,
+    "lon": 106.8337803,
+    "osm": [
+      {
+        "type": "way",
+        "id": 227727799
+      },
+      {
+        "type": "way",
+        "id": 850317450
+      },
+      {
+        "type": "way",
+        "id": 850317451
+      },
+      {
+        "type": "way",
+        "id": 850317452
+      }
+    ],
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "credit": "ImmersiveMap contributors",
+    "updated": "2026-12-28T15:13:43.755Z",
+    "url": "https://immersivemap.dev/api/models/files/6900dedf4bc7fe471356e390870cbf383cf186061a1be5893e550e31825539e8.glb",
+    "sha256": "6900dedf4bc7fe471356e390870cbf383cf186061a1be5893e550e31825539e8",
+    "page": "https://immersivemap.dev/models/26108/16951/gama-tower-way-227727799/"
+  }
+]
