@@ -4,6 +4,7 @@ import { BonusTicket, DistrictBar, DistrictToast, ProjectPicker } from './CityRu
 import { cityWorth, tallyBonuses } from './cityCopy';
 import { archiveCity, menuCity } from './city/collection';
 import { RotatePrompt } from './RotatePrompt';
+import { Tutorial, TutorialCard } from './Tutorial';
 import { dailyDeal, dealCode, featuredDeal, openingScore, readDeal, readInvite, type Deal } from './game/deal';
 import { ActionIcon } from './ActionIcon';
 import { examplePattern } from './game/patterns';
@@ -15,7 +16,7 @@ import { useCallouts } from './useCallouts';
 import { pickCallout } from './game/callouts';
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
-  Swords, ScrollText, Layers, BookOpen, Building2, Coins, Crown, Music, RotateCcw,
+  Play, Swords, ScrollText, Layers, BookOpen, Building2, Coins, Crown, Music, RotateCcw,
   ArrowDownUp, Eye, Maximize2, Minimize2, Settings, Sparkles, Target, Trash2, Trophy, Volume2, VolumeX, Wrench, X,
 } from 'lucide-react';
 import {
@@ -525,10 +526,13 @@ function ScoringExample() {
   );
 }
 
-function Guide({ onClose }: { onClose: () => void }) {
+function Guide({ muted, onClose }: { muted: boolean; onClose: () => void }) {
   const locale = useLocale();
+  const [lesson, setLesson] = useState(false);
+  if (lesson) return <Tutorial locale={locale} muted={muted} onClose={() => setLesson(false)} />;
   return (
     <Modal title={tr(locale, 'How to play', 'Cara main')} onClose={onClose} className="guide-modal">
+      <TutorialCard locale={locale} onOpen={() => setLesson(true)} />
       <div className="guide-grid">
         <section>
           <h3>{tr(locale, 'How the score adds up', 'Dari mana skornya?')}</h3>
@@ -654,6 +658,8 @@ function Menu({ state, challengeSave, quickSave, saved, highScore, legacyCleared
   };
   const [difficulty, setDifficulty] = useState<Difficulty>(saved?.difficulty ?? 'trader');
   const [companion, setCompanion] = useState<GameState['companion']>(saved?.companion ?? 'gemoy');
+  const startRun = () => { playSound('shuffle', state.muted); dispatch({ type: 'NEW_RUN', difficulty, companion }); };
+  const [lesson, setLesson] = useState(false);
   const [guide, setGuide] = useState(false);
   const [compendium, setCompendium] = useState(false);
   const [settings, setSettings] = useState(false);
@@ -697,8 +703,9 @@ function Menu({ state, challengeSave, quickSave, saved, highScore, legacyCleared
           ))}
         </fieldset>
         <div className="menu-actions">
-          <button className="primary large" onClick={() => { playSound('shuffle', state.muted); dispatch({ type: 'NEW_RUN', difficulty, companion }); }}><ActionIcon kind="deal" /> {tr(locale, 'New game', 'Mulai main')}</button>
+          <button className="primary large" onClick={() => startRun()}><ActionIcon kind="deal" /> {tr(locale, 'New game', 'Mulai main')}</button>
           {saved && <button className="secondary large" onClick={() => { playSound('draw', state.muted); dispatch({ type: 'LOAD', state: saved }); }}>{tr(locale, 'Continue round', 'Lanjut ronde')} {saved.round}</button>}
+          {!saved && !highScore && <button className="secondary large lesson-button" onClick={() => setLesson(true)}><Play aria-hidden /> {tr(locale, 'Learn to play', 'Belajar dulu')}</button>}
         </div>
         <div className="menu-subactions">
           <button onClick={() => setGuide(true)}><BookOpen /> <span>{tr(locale, 'How to play', 'Cara main')}</span></button>
@@ -706,7 +713,8 @@ function Menu({ state, challengeSave, quickSave, saved, highScore, legacyCleared
           <button onClick={() => setSettings(true)}><Settings /> <span>{tr(locale, 'Settings', 'Pengaturan')}</span></button>
         </div>
       </section>
-      {guide && <Guide onClose={() => setGuide(false)} />}
+      {lesson && <Tutorial locale={locale} muted={state.muted} onClose={() => setLesson(false)} onStart={() => { setLesson(false); startRun(); }} />}
+      {guide && <Guide muted={state.muted} onClose={() => setGuide(false)} />}
       {challenge && <Challenge saved={challengeSave} quickSave={quickSave} onClose={closeChallenge} dispatch={action => { closeChallenge(); dispatch(action); }}
         onStart={deal => { closeChallenge(); playSound('shuffle', state.muted); dispatch({ type: 'NEW_RUN', ...deal, companion, challenge: true }); }} />}
       {compendium && <Compendium onClose={() => setCompendium(false)} />}
@@ -744,7 +752,7 @@ function Hud({ state, dispatch }: { state: GameState; dispatch: Dispatch }) {
           <button className="icon-button" onClick={() => dispatch({ type: 'GO_MENU' })} aria-label={tr(locale, 'Return to menu', 'Kembali ke menu')}><X /></button>
         </div>
       </header>
-      {guide && <Guide onClose={() => setGuide(false)} />}
+      {guide && <Guide muted={state.muted} onClose={() => setGuide(false)} />}
       {settings && <SettingsPanel state={state} dispatch={dispatch} onClose={() => setSettings(false)} />}
     </>
   );

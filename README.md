@@ -47,7 +47,11 @@ The project uses React, TypeScript, Vite, Vitest, and Playwright. Saves are vers
 
 `tests/balance.test.ts` is a headless simulation harness: it plays deterministic greedy-best-hand runs across every difficulty and reports the per-round clear rate, which is how `MARKET_TARGETS` is tuned. Run `npx vitest run tests/balance.test.ts --reporter=verbose` to see the table.
 
-All audio is generated procedurally with the Web Audio API — there are no binary audio assets. Volume, mute, and the ambient music loop are exposed on the title screen and in the in-game HUD, and persist in local storage.
+Music and table sounds are recorded files played through Web Audio. Character lines are synthetic voices rendered locally by `scripts/render-voice.py` from `src/game/callouts.ts`; AntekAsync's signature line is a separate recording. Volume, mute, and the ambient music loop are exposed on the title screen and in the in-game HUD, and persist in local storage.
+
+## Tutorial video
+
+First-time players see **Learn to play** on the menu. The same narrated lesson (under a minute, Indonesian and English, with captions) sits at the top of How to play. Files live in `public/assets/tutorial/`.
 
 ## Deployment
 

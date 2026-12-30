@@ -1,0 +1,20 @@
+/* First-run lesson: one 16:9 player that always fits the landscape frame. */
+.tutorial { position:relative; display:grid; overflow:hidden; background:#0b1413; border-radius:calc(12 * var(--u, 1px)); box-shadow:0 20px 60px #0009;
+  width:min(94%, calc((var(--frame-h, 100vh) - 24px) * 16 / 9)); aspect-ratio:16/9; }
+.tutorial video { width:100%; height:100%; display:block; object-fit:contain; background:#000; }
+.tutorial video::cue { font-family:Manrope,system-ui,sans-serif; font-weight:700; background:#0b1413d9; color:#fff; }
+.game-frame .tutorial-close { position:absolute; z-index:3; top:8px; right:8px; width:44px; height:44px; background:#0b1413cc; color:#fff; border:1px solid #ffffff40; border-radius:50%; }
+.tutorial > p { position:absolute; inset:auto 12px 60px; margin:0; padding:10px 14px; border-radius:8px; background:#0b1413ee; color:#fff; font-size:max(13px, calc(14 * var(--u, 1px))); text-align:center; }
+.tutorial-end { position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center; gap:14px; background:#0b1413a6; }
+.tutorial-end button { min-height:48px; }
+.tutorial-end svg { width:18px; height:18px; }
+
+.game-frame .tutorial-card { display:flex; align-items:center; gap:14px; width:100%; margin:0 0 calc(12 * var(--u, 1px)); padding:8px; text-align:left; cursor:pointer;
+  border:2px solid #ff9a55; border-radius:calc(10 * var(--u, 1px)); background:#1d1226; color:#f3d9c4; }
+.tutorial-card strong, .tutorial-card small { display:block; }
+.tutorial-card strong { font-size:max(14px, calc(16 * var(--u, 1px))); }
+.tutorial-card small { margin-top:2px; font-size:max(12px, calc(12.5 * var(--u, 1px))); }
+.tutorial-thumb { position:relative; flex:none; width:clamp(104px, 18%, 190px); aspect-ratio:16/9; overflow:hidden; border-radius:6px; background:#120b1a; }
+.tutorial-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+.tutorial-thumb svg { position:absolute; inset:0; margin:auto; width:38px; height:38px; padding:9px; border-radius:50%; background:#ff9a55; color:#fff; fill:#fff; }
+.tutorial-card:focus-visible, .tutorial-end button:focus-visible, .tutorial-close:focus-visible { outline:3px solid #ff9a55; outline-offset:2px; }
