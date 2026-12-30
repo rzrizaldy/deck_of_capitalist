@@ -331,13 +331,15 @@ export function playEntrance(muted: boolean) {
   prepareEntrance();
   const asked = performance.now();
   void Promise.all([entrance, ctx.resume()]).then(([file]) => file && ctx.decodeAudioData(file.slice(0))).then(buffer => {
-    // The cards are already moving; a very late shuffle would only confuse.
-    if (!buffer || !master || performance.now() - asked > 450) return;
+    if (!buffer || !master) return;
+    // On a slow connection the cards are already moving: join them where they are.
+    const late = (performance.now() - asked) / 1000;
+    if (late > 1.4) return;
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.connect(master);
     source.onended = () => source.disconnect();
-    source.start();
+    source.start(0, late > .12 ? late : 0);
   }).catch(() => undefined);
 }
 

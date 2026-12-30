@@ -12,6 +12,8 @@ test('greets once per visit, shuffles on tap and opens the menu', async ({ page 
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) { heard.push(this.buffer!.duration); return start.apply(this, args as []); };
   });
+  // A slow download must still be heard, joining the shuffle part way.
+  await page.route('**/riffle.mp3', async route => { await new Promise(done => setTimeout(done, 700)); await route.continue(); });
   await page.goto('./');
   const splash = page.getByRole('button', { name: `Masuk ke ${gameTitle}` });
   await expect(splash).toBeVisible();
