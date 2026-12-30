@@ -8,7 +8,7 @@ import type { GameAction, GameState } from './game/types';
  * game reports, and players can turn it off in Settings. The receiver lives in the
  * Deck of Prosperity repo, under analytics/.
  */
-const URL = 'https://deck-stats.rzrizaldy.workers.dev/e';
+const URL = 'https://stats-deck-game.allrize.tech/e';
 const OFF_KEY = 'doc-stats';
 const PLAYER_KEY = 'doc-stats-player';
 const IDLE = 60_000;

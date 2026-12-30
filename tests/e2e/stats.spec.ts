@@ -11,7 +11,7 @@ async function publish(page: Page, base: string) {
   await page.addInitScript(() => {
     const sent: string[] = [];
     Object.assign(window, { sent });
-    navigator.sendBeacon = (url, body) => { if (String(url) === 'https://deck-stats.rzrizaldy.workers.dev/e') sent.push(String(body)); return true; };
+    navigator.sendBeacon = (url, body) => { if (String(url) === 'https://stats-deck-game.allrize.tech/e') sent.push(String(body)); return true; };
     localStorage.setItem('doc-locale', 'en');
   });
   return { read: async () => (await page.evaluate(() => (window as unknown as { sent: string[] }).sent)).map(text => JSON.parse(text)) };
