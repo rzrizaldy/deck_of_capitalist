@@ -6,6 +6,7 @@ import { archiveCity, menuCity } from './city/collection';
 import { enterFullscreenLandscape } from './fullscreen';
 import { AppleInstallSteps, InstallButton } from './Install';
 import { RotatePrompt } from './RotatePrompt';
+import { noteAction, noteLesson, noteState, setStats, startStats, statsOn } from './stats';
 import { Tutorial, TutorialCard } from './Tutorial';
 import { dailyDeal, dealCode, featuredDeal, openingScore, readDeal, readInvite, type Deal } from './game/deal';
 import { ActionIcon } from './ActionIcon';
@@ -29,7 +30,7 @@ import { CARD_TEMPLATES, GROUPS, HANDS } from './game/data';
 import { chipsForMarket, allCards, deckSize, MARKET_DIFFICULTY, gameTarget, MAX_TYCOONS, MIN_DECK_SIZE, priceFor, scoreHand } from './game/engine';
 import { clearSave, loadSave, migrateLegacySave, recordDuel, recordHighScore, saveGame, topDuels } from './game/persistence';
 import { gameReducer, initialState } from './game/reducer';
-import type { Card, Consumable, Difficulty, GameState, GroupKey, ScoreBreakdown, Tycoon } from './game/types';
+import type { Card, Consumable, Difficulty, GameAction, GameState, GroupKey, ScoreBreakdown, Tycoon } from './game/types';
 
 const CityStage = lazy(() => import('./city/CityStage'));
 const ShareResult = lazy(() => import('./Share'));
@@ -180,6 +181,7 @@ function AudioControls({ state, dispatch, compact = false }: { state: GameState;
 function SettingsPanel({ state, dispatch, onClose }: { state: GameState; dispatch: Dispatch; onClose: () => void }) {
   const locale = useLocale();
   const [voices,setVoices]=useState(getVoiceMode);
+  const [stats, setStatsChecked] = useState(statsOn);
   return (
     <Modal title={tr(locale, 'Settings', 'Pengaturan')} onClose={onClose} className="settings-modal">
       <section className="settings-section">
@@ -197,6 +199,13 @@ function SettingsPanel({ state, dispatch, onClose }: { state: GameState; dispatc
             <option value="target">{tr(locale,'Beat the target','Saat target tercapai')}</option>
             <option value="off">{tr(locale,'Off','Mati')}</option>
           </select>
+        </label>
+      </section>
+      <section className="settings-section">
+        <label className="stats-choice">
+          <input type="checkbox" checked={stats} onChange={event => { setStats(event.target.checked); setStatsChecked(event.target.checked); }} />
+          <span>{tr(locale, 'Share anonymous play statistics', 'Kirim statistik main anonim')}
+            <small>{tr(locale, 'Scores and play time only. No name, no contacts.', 'Cuma skor dan lama main. Tanpa nama atau kontak.')}</small></span>
         </label>
       </section>
       <section className="settings-section settings-twin">
@@ -535,7 +544,7 @@ function Guide({ muted, onClose }: { muted: boolean; onClose: () => void }) {
   if (lesson) return <Tutorial locale={locale} muted={muted} onClose={() => setLesson(false)} />;
   return (
     <Modal title={tr(locale, 'How to play', 'Cara main')} onClose={onClose} className="guide-modal">
-      <TutorialCard locale={locale} onOpen={() => setLesson(true)} />
+      <TutorialCard locale={locale} onOpen={() => { noteLesson(); setLesson(true); }} />
       <div className="guide-grid">
         <section>
           <h3>{tr(locale, 'How the score adds up', 'Cara menghitung skor')}</h3>
@@ -709,7 +718,7 @@ function Menu({ state, challengeSave, quickSave, saved, highScore, legacyCleared
         <div className="menu-actions">
           <button className="primary large" onClick={() => startRun()}><ActionIcon kind="deal" /> {tr(locale, 'New game', 'Mulai main')}</button>
           {saved && <button className="secondary large" onClick={() => { playSound('draw', state.muted); dispatch({ type: 'LOAD', state: saved }); }}>{tr(locale, 'Continue round', 'Lanjut ronde')} {saved.round}</button>}
-          {!saved && !highScore && <button className="secondary large lesson-button" onClick={() => setLesson(true)}><Play aria-hidden /> {tr(locale, 'Learn to play', 'Belajar dulu')}</button>}
+          {!saved && !highScore && <button className="secondary large lesson-button" onClick={() => { noteLesson(); setLesson(true); }}><Play aria-hidden /> {tr(locale, 'Learn to play', 'Belajar dulu')}</button>}
         </div>
         <div className="menu-subactions">
           <button onClick={() => setGuide(true)}><BookOpen /> <span>{tr(locale, 'How to play', 'Cara main')}</span></button>
@@ -1367,7 +1376,11 @@ function Ending({ state, dispatch }: { state: GameState; dispatch: Dispatch }) {
 }
 
 export default function App() {
-  const [state, dispatch] = useReducer(gameReducer, initialState);
+  const [state, act] = useReducer(gameReducer, initialState);
+  const table = useRef(state);
+  useEffect(() => { table.current = state; noteState(state); }, [state]);
+  useEffect(startStats, []);
+  const dispatch = useCallback((action: GameAction) => { noteAction(action, table.current); act(action); }, []);
   const [locale, setLocale] = useState<Locale>(() => (storage.getItem(LOCALE_KEY) === 'en') ? 'en' : 'id');
   const [quickSave,setQuickSave]=useState<GameState | null>(()=>loadSave(true,true));
   const [challengeSave, setChallengeSave] = useState<GameState | null>(() => loadSave(true));

@@ -1,3 +1,4 @@
+import { noteShare } from './stats';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, Download, MessageCircle, Send, X } from 'lucide-react';
 import { citySnapshot } from './city/snapshot';
@@ -301,16 +302,18 @@ export default function ShareResult({state,locale,onClose}:{state:GameState;loca
 
   const image=images[format];
   const copy=async()=>{
+    noteShare();
     try { await navigator.clipboard.writeText(text); setCopied(true); setManual(false); }
     catch { setManual(true); field.current?.focus(); field.current?.select(); }
   };
   const send=async()=>{
+    noteShare();
     const files=image ? [image.file] : [];
     const picture=files.length>0 && typeof navigator.canShare==='function' && navigator.canShare({files});
     try { await navigator.share(picture ? {title:gameTitle,text,files} : {title:gameTitle,text}); }
     catch(error) { if(!(error instanceof DOMException && error.name==='AbortError')) await copy(); }
   };
-  const whatsapp=()=>window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener,noreferrer');
+  const whatsapp=()=>{ noteShare(); window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener,noreferrer'); };
   const native=typeof navigator.share==='function';
 
   return <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>

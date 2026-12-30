@@ -24,3 +24,7 @@
 .install-steps ol { display:grid; gap:10px; margin:0; padding:0; list-style:none; font-size:max(15px, calc(15 * var(--u, 1px))); line-height:1.35; }
 .install-steps li { display:flex; align-items:center; gap:10px; }
 .install-steps li svg { flex:none; width:22px; height:22px; }
+
+.stats-choice { display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; }
+.stats-choice input { flex:none; width:22px; height:22px; accent-color:#d98b18; }
+.stats-choice small { display:block; opacity:.75; font-size:max(12px, calc(12 * var(--u, 1px))); }
