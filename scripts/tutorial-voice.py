@@ -1,30 +1,30 @@
 """Local synthetic Soloman takes. Run via make-tutorial.sh."""
 
 from pathlib import Path
-import numpy as np, subprocess, sys, json, runpy, os
+import numpy as np, subprocess, sys, json, runpy, os, shutil
 from faster_whisper import WhisperModel
 
 root = Path("tmp/tutorial")
 lines = {
-    "id": """Kejar target pasar sebelum giliranmu habis.
+    "id": """Kamu punya empat giliran buat mencapai target pasar.
 Dari delapan kartu ini, pilih paling banyak lima.
-Ketuk dua kartu dengan angka yang sama.
-Nah, itu namanya Pair.
+Coba ketuk dua kartu yang angkanya sama.
+Lha, sepasang delapan ini namanya Pair.
 Ketuk Mainkan.
 Delapan puluh chip dikali dua, hasilnya seratus enam puluh poin.
-Mau lebih?
+Nah, lihat yang ungu.
 Empat kartu sewarna jadi Flush.
-Kali tujuh, lumayan buat modal malam ini.
+Dikali tujuh, lumayan, to?
 Kurang cocok?
 Pilih kartunya, lalu ketuk Buang untuk dapat kartu baru.
 Batasnya tiga kali dalam satu ronde.
-Kartu yang cetak poin jadi bangunan di kotamu.
-Bangun tiga aset berbeda dengan warna yang sama, dan kawasan itu dapat bonus chip.
-Target tercapai?
+Kartu yang menghasilkan poin jadi bangunan di kotamu.
+Tiga bangunan berbeda yang sewarna memberi kawasanmu bonus chip.
+Targetnya sudah tercapai, ketuk Tutup pasar.
 Rekrut taipan di Pasar Malam.
 Target berikutnya lebih tinggi.
 Lewati delapan pasar untuk menang.
-Silakan, mejanya sudah siap.""",
+Monggo, sekarang giliranmu.""",
     "en": """Reach the market target before you run out of hands.
 You've got eight cards, and you can pick up to five.
 Try tapping two with the same number.
@@ -48,13 +48,8 @@ The table's yours.""",
 lines = {k: v.splitlines() for k, v in lines.items()}
 manifest = root / "lines.json"
 previous = json.loads(manifest.read_text()) if manifest.exists() else {}
-if "final" not in sys.argv:
-    manifest.write_text(json.dumps(lines))
-if "final" not in sys.argv:
-    rv = runpy.run_path("scripts/render-voice.py")
-    anchors = Path("../deck_of_prosperity/tmp/voice-anchors")
-    assert all((anchors / f"anchor_soloman_{lang}.wav").exists() for lang in lines)
-    voice = rv["OmniVoiceBackend"](anchor_dir=anchors)
+voice = None
+anchors = Path("../deck_of_prosperity/tmp/voice-anchors")
 for lang, script in lines.items():
     if os.getenv("LANG_ONLY", lang) != lang:
         continue
@@ -107,6 +102,11 @@ for lang, script in lines.items():
     for i, line in enumerate(script):
         name = f"{lang}{i}"
         out = root / (name + ".wav")
+        # NARRATION_DIR: finished takes named like id0.wav, used instead of the local voice.
+        if os.getenv("NARRATION_DIR"):
+            shutil.copy(Path(os.environ["NARRATION_DIR"]) / (name + ".wav"), out)
+            check(out)
+            continue
         if (
             os.getenv("FRESH_TAKES") != "1"
             and previous.get(lang, [])[i : i + 1] == [line]
@@ -114,6 +114,10 @@ for lang, script in lines.items():
             and (root / (name + ".json")).exists()
         ):
             continue
+        if voice is None:
+            rv = runpy.run_path("scripts/render-voice.py")
+            voice = rv["OmniVoiceBackend"](anchor_dir=anchors)
+        assert (anchors / f"anchor_soloman_{lang}.wav").exists()
         spec = rv["LineSpec"](
             "soloman", lang, "tutorial", 1, "tutorial-" + name, line, ""
         )
@@ -125,3 +129,6 @@ for lang, script in lines.items():
             ),
         )
         check(out)
+    # Never mark old or unfinished takes as current after a partial rebuild.
+    previous[lang] = script
+    manifest.write_text(json.dumps(previous))

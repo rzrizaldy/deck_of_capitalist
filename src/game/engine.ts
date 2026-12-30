@@ -47,7 +47,7 @@ export function chooseMarketModifier(rngState: number): { modifier: MarketModifi
   // Ganjil-Genap alternates its permitted parity from the seeded cursor.
   const modifier = picked.item.id === 'GANJIL_GENAP'
     ? { ...picked.item, parity: picked.state % 2 === 0 ? 'even' as const : 'odd' as const,
-      summary: `Hanya kartu berchip ${picked.state % 2 === 0 ? 'genap' : 'ganjil'} yang dihitung.` }
+      summary: `Hanya kartu dengan jumlah chip ${picked.state % 2 === 0 ? 'genap' : 'ganjil'} yang dihitung.` }
     : picked.item;
   return { modifier, rngState: picked.state };
 }

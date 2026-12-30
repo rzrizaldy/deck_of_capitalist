@@ -17,7 +17,7 @@ CENTRE_HZ = 250.0  # shouted register of the character's signature line
 
 def shape_rally(audio: np.ndarray, sr: int, words: List[Tuple[float, float]], breaks: Tuple[int, ...] = (), opener_s: float = 1.0,
                 max_s: float = 3.6, centre_hz: float = CENTRE_HZ, rasp: float = 0.0,
-                formant: float = 1.0) -> np.ndarray:
+                formant: float = 1.0, effort_db: float = 0.0) -> np.ndarray:
     x = np.ascontiguousarray(audio, dtype=np.float64)
     f0, t = pw.harvest(x, sr, f0_floor=90, f0_ceil=600, frame_period=FRAME * 1000)
     f0 = pw.stonemask(x, f0, t, sr)
@@ -114,6 +114,9 @@ def shape_rally(audio: np.ndarray, sr: int, words: List[Tuple[float, float]], br
         gain_db = gain_db + np.where(voiced, 0.0, 1.5)  # keep consonants crisp through the rasp
         hz = np.linspace(0, sr / 2, sp.shape[1])
         sp = sp * 10 ** (4.5 * np.exp(-0.5 * ((hz - 3000) / 1100) ** 2) / 10)
+    if effort_db > 0:  # a shout carries more energy above the first formant than calm speech
+        hz = np.linspace(0, sr / 2, sp.shape[1])
+        sp = sp * 10 ** (effort_db * np.clip((hz - 500) / 1500, 0, 1) / 10)
     if formant != 1.0:  # below 1 = a larger, older-sounding throat
         bins = np.arange(sp.shape[1])
         sp = np.exp(np.array([np.interp(bins / formant, bins, row) for row in np.log(sp)]))

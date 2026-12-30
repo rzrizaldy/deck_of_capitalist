@@ -67,20 +67,20 @@ function CityPlan({ state, locale, groupName, owned, onClose }: Props & { groupN
       <header><h2>{title}</h2><button className="icon-button" onClick={onClose} aria-label="Close"><X aria-hidden /></button></header>
       <div className="modal-body">
         <p>{say(locale, 'Every new asset that scores raises its district. Higher districts add chips to each matching card you play.',
-          'Tiap aset baru yang cetak poin bikin kawasannya naik. Makin tinggi level, makin banyak bonus chip per kartu.')}</p>
+          'Aset baru yang menghasilkan poin ikut membesarkan kawasannya. Makin tinggi levelnya, makin besar bonus chip tiap kartu.')}</p>
         <div className="plan-districts">{groupKeys.map(group => {
           const { built, level, next, chips } = levels[group];
           return <div key={group} style={{ '--paint': GROUPS[group].color, '--ink': GROUPS[group].ink } as CSSProperties}>
             <b>{level}</b><span><strong>{groupName(group)}</strong>
               <small>{level ? say(locale, `+${chips} chips per card. `, `+${chips} chip per kartu. `) : ''}
-                {next === null ? say(locale, 'Fully grown!', 'Sudah mentok!')
+                {next === null ? say(locale, 'Fully grown!', 'Sudah maksimal!')
                   : say(locale, `${next - built} more new assets to level ${level + 1}.`, `Kurang ${next - built} aset baru ke level ${level + 1}.`)}</small></span>
           </div>;
         })}</div>
         <small className="plan-steps">{say(locale, 'Levels at ', 'Naik di ')}{DISTRICT_STEPS.join(', ')}{say(locale, ' different assets.', ' aset berbeda.')}</small>
         <h3>{say(locale, 'City projects', 'Proyek kota')}</h3>
         {owned.length ? <div className="project-row">{owned.map(project => <ProjectCard key={project.id} project={project} locale={locale} />)}</div>
-          : <p>{say(locale, 'Clear a market to pick your first one.', 'Tembus satu pasar dulu, nanti kamu bisa pilih satu.')}</p>}
+          : <p>{say(locale, 'Clear a market to pick your first one.', 'Lolos satu pasar dulu, baru pilih proyek pertamamu.')}</p>}
       </div>
     </section>
   </div>;
@@ -119,7 +119,7 @@ function PickerDialog({ locale, worth, onClose, children }: { locale: Locale; wo
   return <div className="modal-backdrop project-backdrop" role="presentation">
     <section ref={useDialog(onClose)} className="project-picker" role="dialog" aria-modal="true" aria-label={title}>
       <header><small>{say(locale, 'Your city is worth ', 'Nilai kotamu ')}{worth}</small><h2>{title}</h2>
-        <p>{say(locale, 'It’s free and stays until the run ends.', 'Gratis, dan berlaku sampai permainan selesai.')}</p></header>
+        <p>{say(locale, 'It’s free and stays until the run ends.', 'Gratis. Berlaku sampai permainan selesai.')}</p></header>
       {children}
       <button type="button" className="project-skip" onClick={onClose}>{say(locale, 'See the market first', 'Lihat pasar dulu')}</button>
     </section>

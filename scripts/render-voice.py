@@ -10,6 +10,7 @@ Backends:
   omnivoice  - mlx-community/OmniVoice (Apache 2.0, 600+ langs incl. native Indonesian & English,
                Apple Silicon MLX, synthetic Voice Design + optional synthetic character anchors)
   voxcpm2    - mlx-community/VoxCPM2-8bit (Apache 2.0, 30 langs incl. Indonesian & English, MLX)
+  files      - finished takes made elsewhere, read from --source-dir/<companion>/<id>.wav
   say        - macOS built-in `say` (placeholder fallback only; Damayanti id_ID is robotic)
 """
 
@@ -160,8 +161,55 @@ ANCHOR_TEXTS: Dict[str, Dict[str, str]] = {
 RALLY_COMPANIONS = {"gemoy"}
 RALLY_PROMPT = "male, elderly, high pitch"
 RALLY_TEXT = "Heeei, kalian semua! Pasar ini, kota ini, tanah ini, semuanya, milik, kita!"
-RALLY_MAX_S = 3.9
-RALLY_STYLE = {"centre_hz": 185.0, "rasp": 1.0, "formant": 0.90}  # old, heavy and hoarse
+RALLY_MAX_S = 3.6
+RALLY_TEMPO = 1.10  # a little quicker, with the gaps between words kept in proportion
+RALLY_STYLE = {"centre_hz": 212.0, "rasp": 1.0, "formant": 0.90, "effort_db": 5.0}  # old, hoarse and shouting
+
+
+@dataclass
+class Character:
+    """How one companion speaks: a synthetic reference take plus light pace and melody shaping."""
+    anchor: str
+    text: str
+    tempo: float  # below 1 = slower
+    lilt: float  # how wide the pitch swings; 1 = as spoken
+    max_s: float
+    language: str
+    instruct: str
+    seed: int
+    seconds: float
+
+
+CHARACTERS: Dict[Tuple[str, str], Character] = {
+    # Thick Javanese accent: the reference take is spoken in Javanese. Slow, never sleepy.
+    ("soloman", "id"): Character(
+        "soloman_medok", "Monggo, pinarak rumiyin. Kula badhe ngetang arta niki alon-alon mawon, nggih. Mboten sah kesusu.",
+        0.93, 1.15, 3.6, "jv", "male, middle-aged, very low pitch", 12, 7.2),
+    # A learned elder: calm, exact and warm.
+    ("abah", "id"): Character(
+        "abah_cendekia", "Mari kita amati bersama. Kalau polanya sudah terbaca, hitungannya jadi mudah. Begitulah cara kita belajar.",
+        0.96, 1.0, 3.6, "id", "male, elderly, low pitch", 21, 6.8),
+    # Coquettish: sing-song and a touch drawn out.
+    ("azah", "id"): Character(
+        "azah_kemayu", "Ih, kamu ini, ya. Sini, dong, temani aku sebentar. Aduh, manis sekali kartumu itu, Sayang.",
+        0.95, 1.3, 3.4, "id", "female, young adult, high pitch", 31, 6.8),
+}
+
+
+def widen_melody(audio: np.ndarray, sr: int, lilt: float) -> np.ndarray:
+    """Scale pitch movement around the speaker's own middle note; timing and timbre stay."""
+    import pyworld as pw
+
+    x = np.ascontiguousarray(audio, dtype=np.float64)
+    f0, t = pw.harvest(x, sr, f0_floor=70, f0_ceil=700)
+    f0 = pw.stonemask(x, f0, t, sr)
+    voiced = f0 > 0
+    if lilt == 1.0 or not voiced.any():
+        return audio
+    mid = np.median(f0[voiced])
+    shaped = np.where(voiced, mid * (np.maximum(f0, 1.0) / mid) ** lilt, 0.0)
+    y = pw.synthesize(np.ascontiguousarray(shaped), pw.cheaptrick(x, f0, t, sr), pw.d4c(x, f0, t, sr), sr)
+    return y.astype(np.float32)
 
 
 def word_spans(text: str, heard: List[Tuple[str, float, float]]) -> List[Tuple[float, float]]:
@@ -230,26 +278,25 @@ class OmniVoiceBackend(VoiceBackend):
         rally = companion in RALLY_COMPANIONS
         if rally:
             locale = "rally"
+        character = CHARACTERS.get((companion, locale))
         key = (companion, locale)
         if key in self._anchors:
             return self._anchors[key]
-        wav_path = self.anchor_dir / f"anchor_{companion}_{locale}.wav"
-        ref_text = RALLY_TEXT if rally else ANCHOR_TEXTS[companion][locale]
+        wav_path = self.anchor_dir / f"anchor_{character.anchor if character else companion + '_' + locale}.wav"
+        ref_text = RALLY_TEXT if rally else character.text if character else ANCHOR_TEXTS[companion][locale]
         if not wav_path.exists():
-            instruct = RALLY_PROMPT if rally else VOICE_DESIGN_PROMPTS[companion][locale]
+            import mlx.core as mx
             if rally:
-                import mlx.core as mx
+                take = dict(language="id", instruct=RALLY_PROMPT, num_steps=24, guidance_scale=2.5, duration_s=6.0)
                 mx.random.seed(50)
-            res = list(
-                self.model.generate(
-                    text=ref_text,
-                    language="id" if rally else locale,
-                    instruct=instruct,
-                    num_steps=24 if rally else 32,
-                    guidance_scale=2.5 if rally else 2.0,
-                    duration_s=6.0 if rally else None,
-                )
-            )
+            elif character:
+                take = dict(language=character.language, instruct=character.instruct, num_steps=24,
+                            guidance_scale=2.2, duration_s=character.seconds)
+                mx.random.seed(character.seed)
+            else:
+                take = dict(language=locale, instruct=VOICE_DESIGN_PROMPTS[companion][locale], num_steps=32,
+                            guidance_scale=2.0)
+            res = list(self.model.generate(text=ref_text, **take))
             audio = np.array(res[0].audio, dtype=np.float32)
             sr = getattr(res[0], "sample_rate", None) or self.sample_rate
             sf.write(str(wav_path), audio, sr)
@@ -375,7 +422,27 @@ class SayBackend(VoiceBackend):
         aiff.unlink(missing_ok=True)
 
 
-def create_backend(name: str, use_anchors: bool = True, anchor_dir: Optional[Path] = None) -> VoiceBackend:
+class FilesBackend(VoiceBackend):
+    """Installs finished takes. They are trimmed, levelled and checked like any other clip."""
+    name = "files"
+
+    def __init__(self, source_dir: Path):
+        self.source_dir = source_dir
+
+    def license_info(self) -> Dict[str, str]:
+        return {"backend": self.name, "source": str(self.source_dir)}
+
+    def synthesize(self, spec: LineSpec, out_wav: Path, attempt: int = 0) -> None:
+        audio, rate = sf.read(str(self.source_dir / spec.companion / f"{spec.id}.wav"), dtype="float32", always_2d=True)
+        sf.write(str(out_wav), audio.mean(axis=1), rate)
+
+
+def create_backend(name: str, use_anchors: bool = True, anchor_dir: Optional[Path] = None,
+                   source_dir: Optional[Path] = None) -> VoiceBackend:
+    if name == "files":
+        if source_dir is None:
+            raise ValueError("--backend files needs --source-dir")
+        return FilesBackend(source_dir)
     if name == "omnivoice":
         return OmniVoiceBackend(use_anchors=use_anchors, anchor_dir=anchor_dir)
     if name == "voxcpm2":
@@ -389,7 +456,8 @@ def create_backend(name: str, use_anchors: bool = True, anchor_dir: Optional[Pat
 # FFmpeg Mastering: trim silence, mono, -16 LUFS, 48 kbps mp3
 # ---------------------------------------------------------------------------
 
-def master_to_mp3(in_wav: Path, out_mp3: Path, speed_up_if_long: bool = True) -> None:
+def master_to_mp3(in_wav: Path, out_mp3: Path, speed_up_if_long: bool = True, tempo: float = 1.0,
+                  trim: bool = True) -> None:
     out_mp3.parent.mkdir(parents=True, exist_ok=True)
 
     # Pass 1: clean highpass + trim leading/trailing silence into temp wav
@@ -402,6 +470,8 @@ def master_to_mp3(in_wav: Path, out_mp3: Path, speed_up_if_long: bool = True) ->
         "areverse,"
         "apad=pad_dur=0.03"
     )
+    if not trim:  # finished takes: another trim would eat soft first and last sounds
+        trim_filter = "highpass=f=75,apad=pad_dur=0.03"
     subprocess.run(
         ["ffmpeg", "-y", "-i", str(in_wav), "-af", trim_filter, "-ac", "1", "-ar", "44100", str(trimmed)],
         check=True,
@@ -410,7 +480,7 @@ def master_to_mp3(in_wav: Path, out_mp3: Path, speed_up_if_long: bool = True) ->
 
     # Check trimmed duration; if slightly over 2.0s (up to 2.5s), apply subtle atempo so it stays punchy
     dur = probe_duration(trimmed)
-    atempo_prefix = ""
+    atempo_prefix = "" if tempo == 1.0 else f"atempo={tempo:.3f},"
     if speed_up_if_long and dur > 2.05:
         factor = min(1.22, dur / 1.92)
         atempo_prefix = f"atempo={factor:.3f},"
@@ -590,7 +660,9 @@ def verify_clip(spec: LineSpec, mp3_path: Path, verifier: Optional[WhisperVerifi
         issues.append("silent")
     if dur < 0.25:
         issues.append("too_short")
-    if not spec.preserved and dur > (RALLY_MAX_S if spec.companion in RALLY_COMPANIONS else 2.35):
+    character = CHARACTERS.get((spec.companion, spec.locale))
+    limit = RALLY_MAX_S if spec.companion in RALLY_COMPANIONS else character.max_s if character else 2.35
+    if not spec.preserved and dur > limit:
         issues.append("too_long")
     if sim is not None and sim < 0.50:
         issues.append("low_asr_match")
@@ -616,7 +688,8 @@ def verify_clip(spec: LineSpec, mp3_path: Path, verifier: Optional[WhisperVerifi
 def main() -> int:
     parser = argparse.ArgumentParser(description="Render & verify companion voice callouts.")
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="Repository root containing src/game/callouts.ts")
-    parser.add_argument("--backend", default="omnivoice", choices=["omnivoice", "voxcpm2", "say"])
+    parser.add_argument("--backend", default="omnivoice", choices=["omnivoice", "voxcpm2", "files", "say"])
+    parser.add_argument("--source-dir", type=Path, default=None, help="Finished takes for --backend files")
     parser.add_argument("--no-anchors", action="store_true", help="Disable synthetic character anchor conditioning")
     parser.add_argument("--anchor-dir", type=Path, default=None, help="Directory for cached synthetic voice anchors")
     parser.add_argument("--companions", default="", help="Comma-separated filter (e.g. abah,azah)")
@@ -651,7 +724,8 @@ def main() -> int:
 
     if not args.verify_only:
         anchor_dir = args.anchor_dir or (repo_dir / "tmp" / "voice-anchors")
-        backend = create_backend(args.backend, use_anchors=not args.no_anchors, anchor_dir=anchor_dir)
+        backend = create_backend(args.backend, use_anchors=not args.no_anchors, anchor_dir=anchor_dir,
+                                 source_dir=args.source_dir)
         license_meta = backend.license_info()
         print("Backend:", json.dumps(license_meta))
 
@@ -670,7 +744,7 @@ def main() -> int:
                 assert backend is not None
                 best_info: Optional[Dict[str, object]] = None
                 best_mp3: Optional[Path] = None
-                for attempt in range(args.retries + 1):
+                for attempt in range(1 if args.backend == "files" else args.retries + 1):
                     raw_wav = tmp_dir / f"{spec.companion}_{spec.locale}_{spec.id}_{attempt}.wav"
                     cand_mp3 = tmp_dir / f"{spec.companion}_{spec.locale}_{spec.id}_{attempt}.mp3"
                     t0 = time.time()
@@ -687,7 +761,13 @@ def main() -> int:
                         if not spans:
                             spans = [(0.0, len(audio) / rate)]
                         sf.write(str(raw_wav), shape_rally(audio, rate, spans, breaks, **RALLY_STYLE), rate)
-                    master_to_mp3(raw_wav, cand_mp3, speed_up_if_long=not rally)
+                    character = CHARACTERS.get((spec.companion, spec.locale)) if args.backend == "omnivoice" else None
+                    if character:
+                        audio, rate = sf.read(str(raw_wav), dtype="float32")
+                        sf.write(str(raw_wav), widen_melody(audio, rate, character.lilt), rate)
+                    master_to_mp3(raw_wav, cand_mp3, speed_up_if_long=not rally and not character and args.backend != "files",
+                                  tempo=RALLY_TEMPO if rally else character.tempo if character else 1.0,
+                                  trim=args.backend != "files")
                     info = verify_clip(spec, cand_mp3, verifier)
                     if rally and verifier:
                         # Heavy rasp confuses the recogniser, so also judge the take before shaping.

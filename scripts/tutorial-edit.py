@@ -6,6 +6,7 @@ import json, sys, math, functools
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from fontTools.ttLib import TTFont
+from tutorial_pcm import samples
 
 T = Path("tmp/tutorial")
 OUT = Path("public/assets/tutorial")
@@ -23,15 +24,6 @@ fps = 30
 ff = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"]
 
 
-def samples(path):
-    return np.frombuffer(
-        sp.check_output(
-            ff + ["-i", str(path), "-ar", str(sr), "-ac", "1", "-f", "f32le", "-"]
-        ),
-        np.float32,
-    )
-
-
 def gain(a, db):
     return a * (10 ** (db / 20) / np.sqrt(np.mean(a * a)))
 
@@ -42,8 +34,8 @@ def stamp(t):
 
 
 def wrap(text):
-    if text.startswith("Bangun tiga"):
-        return text.replace("yang sama,", "\nyang sama,").replace(" \n", "\n")
+    if text.startswith("Tiga bangunan"):
+        return text.replace(" memberi", "\nmemberi")
     if len(text) <= 38:
         return text
     words = text.split()
@@ -211,14 +203,14 @@ def board(lang, i, step):
         return a if idn else b
 
     titles = [
-        tr("Target pasar", "Market target"),
-        tr("Pilih 1–5 kartu", "Pick 1–5 cards"),
-        tr("Dua angka sama", "Two matching numbers"),
+        tr("Target dan giliran", "Market target"),
+        tr("Pilih sampai 5 kartu", "Pick 1–5 cards"),
+        tr("Cari angka yang sama", "Two matching numbers"),
         "Pair",
         tr("Mainkan", "Play hand"),
-        tr("Chip  ×  Pengali  =  Skor", "Chips  ×  Multiplier  =  Score"),
-        tr("Cari satu warna", "Look for one colour"),
-        tr("Empat sewarna  •  Flush", "Four of one colour  •  Flush"),
+        tr("Chip  ×  pengali  =  skor", "Chips  ×  Multiplier  =  Score"),
+        tr("Lihat kartu ungu", "Look for one colour"),
+        tr("Empat kartu sewarna", "Four of one colour  •  Flush"),
         "Flush",
         tr("Belum cocok?", "Bad draw?"),
         tr("Buang", "Discard"),
@@ -228,7 +220,7 @@ def board(lang, i, step):
         tr("Target tercapai", "Target cleared"),
         tr("Pasar Malam", "Night Market"),
         tr("Ronde berikutnya", "Next round"),
-        tr("Menangkan 8 pasar", "Win all 8 markets"),
+        tr("Tembus 8 pasar", "Win all 8 markets"),
         "Deck of Capitalist",
     ]
     im = background(lang).copy()
@@ -245,7 +237,7 @@ def board(lang, i, step):
             gold,
         )
     if i == 13 and step:
-        titles[i] = tr("Empat angka sama", "Four matching numbers")
+        titles[i] = tr("Empat angka yang sama", "Four matching numbers")
     text(im, (640, 77), titles[i], 43, gold)
 
     def put(n, box, x, y, w, j=0, edge=None, r=18):
@@ -272,7 +264,9 @@ def board(lang, i, step):
         frame, boxes = shot(lang, n)
         mount(im, frame.resize((868, 488), Image.Resampling.LANCZOS), 640, 354, 868, 14, "#aa904b")
         if i == 0:
-            rings = boxes[".market-target"] if step == 0 else boxes[".player-resource"][:1]
+            # Indonesian starts with the four plays, English starts with the target.
+            target_step = 1 if idn else 0
+            rings = boxes[".market-target"] if step == target_step else boxes[".player-resource"][:1]
         elif i == 4:
             rings = boxes[".play-actions button"][3:4]
         else:
@@ -290,7 +284,7 @@ def board(lang, i, step):
         return np.array(im)
     if i == 1:
         hand("start", range(8), 135, 343)
-        text(im, (640, 535), "1   –   5", 48, gold)
+        text(im, (640, 535), tr("1 sampai 5", "1   –   5"), 48, gold)
     elif i in [2, 3, 4]:
         n = ["start", "one", "pair"][step] if i == 2 else "pair"
         active = range(step) if i == 2 else range(2)
@@ -351,7 +345,7 @@ def board(lang, i, step):
         text(
             im,
             (640, 567),
-            tr("Cara main  •  Soloman", "How to play  •  Soloman"),
+            tr("Belajar main bersama Soloman", "How to play  •  Soloman"),
             32,
             gold,
         )

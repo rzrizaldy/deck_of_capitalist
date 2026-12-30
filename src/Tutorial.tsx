@@ -40,9 +40,9 @@ export function Tutorial({ locale, muted, onClose, onStart }: {
       <button className="icon-button tutorial-close" onClick={onClose} aria-label={id ? 'Tutup video' : 'Close video'}><X aria-hidden /></button>
       <video ref={video} src={file(locale, 'mp4')} poster={file(locale, 'webp')} controls playsInline preload="auto" aria-label={title}
         onPlay={() => setEnded(false)} onEnded={() => setEnded(true)} onError={() => setFailed(true)}>
-        <track kind="captions" src={file(locale, 'vtt')} srcLang={locale} label={id ? 'Indonesia' : 'English'} default />
+        <track kind="captions" src={file(locale, 'vtt')} srcLang={locale} label={id ? 'Bahasa Indonesia' : 'English'} default />
       </video>
-      {failed && <p role="alert">{id ? 'Videonya tidak bisa diputar di sini. Buka Cara main untuk versi tulisannya.' : 'This video won’t play here. Open How to play for the written version.'}</p>}
+      {failed && <p role="alert">{id ? 'Video tidak bisa diputar. Kamu bisa baca panduannya di Cara main.' : 'This video won’t play here. Open How to play for the written version.'}</p>}
       {ended && !failed && <div className="tutorial-end">
         <button className="secondary large" onClick={replay}><RotateCcw aria-hidden /> {id ? 'Tonton lagi' : 'Watch again'}</button>
         <button className="primary large" onClick={onStart ?? onClose}>{onStart ? (id ? 'Mulai main' : 'New game') : (id ? 'Oke, paham' : 'Got it')}</button>
@@ -57,6 +57,6 @@ export function TutorialCard({ locale, onOpen }: { locale: Locale; onOpen: () =>
   return <button className="tutorial-card" onClick={onOpen}>
     <span className="tutorial-thumb"><img src={file(locale, 'webp')} alt="" /><Play aria-hidden /></span>
     <span><strong>{id ? 'Baru pertama main?' : 'First time here?'}</strong>
-      <small>{id ? 'Tonton videonya dulu. Kurang dari semenit.' : 'Watch the video first. It takes under a minute.'}</small></span>
+      <small>{id ? 'Tonton cara mainnya. Cuma semenit.' : 'Watch the video first. It takes under a minute.'}</small></span>
   </button>;
 }

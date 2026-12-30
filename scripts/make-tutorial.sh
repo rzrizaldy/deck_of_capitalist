@@ -4,7 +4,12 @@
 # numpy, scipy, OpenCV, fontTools + brotli, and the twin's local MLX/faster-whisper
 # environment, cached models and synthetic Soloman anchors. No network inference.
 # Reuses takes in tmp/tutorial. Set FRESH_TAKES=1 to regenerate every sentence.
+# LANG_ONLY=id bash scripts/make-tutorial.sh rebuilds just the Indonesian edit.
 set -euo pipefail
+case "${LANG_ONLY:-}" in
+  id|en|"") ;;
+  *) echo "Use LANG_ONLY=id or LANG_ONLY=en" >&2; exit 2 ;;
+esac
 cd "$(dirname "$0")/.."
 work=tmp/tutorial
 mkdir -p "$work"
@@ -22,10 +27,10 @@ for i in {1..60}; do
   sleep .25
 done
 kill -0 "$server"
-DECK_TUTORIAL=1 npx playwright test tutorial-capture.spec.ts --project=desktop --workers=1 --trace=off --output="$work/results"
+DECK_TUTORIAL=1 npx playwright test tutorial-capture.spec.ts --project=desktop --grep "Soloman tutorial ${LANG_ONLY:-}" --workers=1 --trace=off --output="$work/results"
 stop_preview
 trap - EXIT
 "$voice" scripts/tutorial-voice.py
-python3 scripts/tutorial-edit.py
+python3 scripts/tutorial-edit.py ${LANG_ONLY:+"$LANG_ONLY"}
 "$voice" scripts/tutorial-voice.py final
-python3 scripts/tutorial-check.py
+python3 scripts/tutorial-check.py ${LANG_ONLY:+"$LANG_ONLY"}

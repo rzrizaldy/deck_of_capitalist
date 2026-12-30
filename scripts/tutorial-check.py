@@ -5,31 +5,10 @@ from pathlib import Path
 import numpy as np
 from scipy.signal import correlate
 from PIL import Image
+from tutorial_pcm import samples
 
 work = Path("tmp/tutorial")
 public = Path("public/assets/tutorial")
-
-
-def pcm(file):
-    return np.frombuffer(
-        sp.check_output(
-            [
-                "ffmpeg",
-                "-v",
-                "error",
-                "-i",
-                file,
-                "-ar",
-                "48000",
-                "-ac",
-                "1",
-                "-f",
-                "f32le",
-                "-",
-            ]
-        ),
-        np.float32,
-    )
 
 
 def norm(s):
@@ -89,7 +68,7 @@ for lang, script in json.loads((work / "lines.json").read_text()).items():
     ).stderr.split("Summary:")[-1]
     print(loud)
     assert float(re.search(r"Peak:\s+(-?[\d.]+)", loud)[1]) < -1
-    audio = pcm(clean)
+    audio = samples(clean)
     cues = (public / f"{lang}.vtt").read_text().strip().split("\n\n")[1:]
     assert len(cues) == len(script)
     words = json.loads((work / f"{lang}.json").read_text())
@@ -97,7 +76,7 @@ for lang, script in json.loads((work / "lines.json").read_text()).items():
         timing, *rows = block.splitlines()
         assert len(rows) <= 2 and " ".join(rows) == line
         a, b = [float(t.split(":")[-1]) for t in timing.split(" --> ")]
-        take = pcm(work / f"{lang}{i}.wav")
+        take = samples(work / f"{lang}{i}.wav")
         voiced = np.where(abs(take) > 0.023 * np.max(abs(take)))[0]
         first = (
             np.where(abs(take) > 0.06 * np.max(abs(take)))[0][0]
