@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { CARD_TEMPLATES } from '../../src/game/data';
 import { SAVE_KEY } from '../../src/game/persistence';
 import { dealCode,featuredDeal } from '../../src/game/deal';

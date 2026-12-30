@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './test';
 import { createRun } from '../../src/game/reducer';
 import { SAVE_KEY } from '../../src/game/persistence';
 import { writeFileSync } from 'node:fs';

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { CARD_TEMPLATES } from '../../src/game/data';
 import { SAVE_KEY } from '../../src/game/persistence';
 import { createRun, gameReducer } from '../../src/game/reducer';

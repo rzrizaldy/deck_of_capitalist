@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { createRun } from '../../src/game/reducer';
 import { SAVE_KEY } from '../../src/game/persistence';
 import { MARKET_MODIFIERS } from '../../src/game/data';

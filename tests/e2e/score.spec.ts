@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { recordMix,saveMix } from './mix';
 import { createRun } from '../../src/game/reducer';
 import { SAVE_KEY } from '../../src/game/persistence';

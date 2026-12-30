@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { dealCode } from '../../src/game/deal';
 
 async function noOverlay(page: Page, selector: string) {

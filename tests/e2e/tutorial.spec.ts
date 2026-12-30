@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 
 // The bundled test browser has no H.264 decoder, so playback errors are muted here
 // and the end of the lesson is signalled by hand.

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, skipSplash, test, type Page } from './test';
 
 const LANDSCAPE_VIEWPORTS = [
   { width: 1440, height: 900 },
@@ -43,6 +43,7 @@ async function startRun(page: Page) {
 
 test('defaults to Indonesian and persists a language choice', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 } });
+  await context.addInitScript(skipSplash);
   const page = await context.newPage();
   await page.goto('./');
   await expect(page.getByRole('button', { name: /Mulai main/i })).toBeVisible();

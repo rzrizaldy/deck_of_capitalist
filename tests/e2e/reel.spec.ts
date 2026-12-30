@@ -1,5 +1,5 @@
 import { recordMix,saveMix,clockStrip } from './mix';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { writeFileSync } from 'node:fs';
 import { featuredHands } from './featured';
 import { gameTitle } from '../../src/game/deal';

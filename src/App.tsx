@@ -6,13 +6,14 @@ import { archiveCity, menuCity } from './city/collection';
 import { enterFullscreenLandscape } from './fullscreen';
 import { AppleInstallSteps, InstallButton } from './Install';
 import { RotatePrompt } from './RotatePrompt';
+import { Splash } from './Splash';
 import { noteAction, noteLesson, noteState, setStats, startStats, statsOn } from './stats';
 import { Tutorial, TutorialCard } from './Tutorial';
 import { dailyDeal, dealCode, featuredDeal, openingScore, readDeal, readInvite, type Deal } from './game/deal';
 import { ActionIcon } from './ActionIcon';
 import { examplePattern } from './game/patterns';
 import { createPortal } from 'react-dom';
-import { storage } from './game/storage';
+import { storage, visit } from './game/storage';
 import { flyToTable, impact, useDialog, useHandMotion, useTimeline } from './motion';
 import { publicAsset } from './publicAsset';
 import { useCallouts } from './useCallouts';
@@ -1386,6 +1387,10 @@ export default function App() {
   const [challengeSave, setChallengeSave] = useState<GameState | null>(() => loadSave(true));
   const [saved, setSaved] = useState<GameState | null>(() => loadSave());
   const [offline, setOffline] = useState(false);
+  const [opened, setOpened] = useState(visit.entered);
+  const [greeting, setGreeting] = useState(!opened);
+  const enter = useCallback(() => setOpened(true), []);
+  const greeted = useCallback(() => setGreeting(false), []);
   const shout = useCallouts(state, locale);
   const [legacyCleared] = useState(() => migrateLegacySave());
   const [highScore, setHighScore] = useState(() => recordHighScore(0));
@@ -1437,7 +1442,8 @@ export default function App() {
   return (
     <LocaleContext.Provider value={locale}><CalloutContext.Provider value={shout}>
       <RotatePrompt locale={locale} />
-      {state.phase === 'menu' && <Menu state={state} challengeSave={challengeSave} quickSave={quickSave} saved={saved} highScore={highScore} legacyCleared={legacyCleared} dispatch={dispatch} locale={locale} setLocale={setLocale} />}
+      {greeting && <Splash locale={locale} muted={state.muted} onEnter={enter} onDone={greeted} />}
+      {opened && state.phase === 'menu' && <Menu state={state} challengeSave={challengeSave} quickSave={quickSave} saved={saved} highScore={highScore} legacyCleared={legacyCleared} dispatch={dispatch} locale={locale} setLocale={setLocale} />}
       {state.phase === 'intro' && <Intro state={state} dispatch={dispatch} />}
       {state.phase === 'playing' && <GameTable state={state} dispatch={dispatch} />}
       {state.phase === 'shop' && <Shop state={state} dispatch={dispatch} />}

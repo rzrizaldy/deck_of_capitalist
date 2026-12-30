@@ -1,5 +1,5 @@
 import { featuredHands } from './featured';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { dealCode, duelCode, featuredDeal, openingScore } from '../../src/game/deal';
 import { SAVE_KEY } from '../../src/game/persistence';
 
