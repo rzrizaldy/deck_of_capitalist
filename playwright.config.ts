@@ -5,7 +5,7 @@ export default defineConfig({
   timeout: 30_000,
   fullyParallel: true,
   workers: 2,
-  use: { baseURL: process.env.GAME_TEST_URL ?? 'http://127.0.0.1:4174', trace: 'retain-on-failure' },
+  use: { baseURL: process.env.GAME_TEST_URL ?? 'http://127.0.0.1:4174', trace: 'retain-on-failure', serviceWorkers: 'block' },
   webServer: process.env.GAME_TEST_URL ? undefined : {
     command: 'npm run dev -- --host 127.0.0.1 --port 4174',
     url: 'http://127.0.0.1:4174',

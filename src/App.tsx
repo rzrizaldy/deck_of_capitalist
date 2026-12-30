@@ -3,6 +3,8 @@ import { CityButton } from './city/City';
 import { BonusTicket, DistrictBar, DistrictToast, ProjectPicker } from './CityRules';
 import { cityWorth, tallyBonuses } from './cityCopy';
 import { archiveCity, menuCity } from './city/collection';
+import { enterFullscreenLandscape } from './fullscreen';
+import { AppleInstallSteps, InstallButton } from './Install';
 import { RotatePrompt } from './RotatePrompt';
 import { Tutorial, TutorialCard } from './Tutorial';
 import { dailyDeal, dealCode, featuredDeal, openingScore, readDeal, readInvite, type Deal } from './game/deal';
@@ -217,11 +219,12 @@ function FullscreenButton() {
   const toggle = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+      else await enterFullscreenLandscape();
     } catch {
       // Some mobile browsers do not permit page fullscreen; the safe-area canvas remains usable.
     }
   };
+  if (!document.fullscreenEnabled) return null; // iPhone Safari: a button here could never work.
   return <button className="icon-button fullscreen-button" onClick={() => void toggle()} aria-pressed={active} aria-label={active ? 'Exit full screen' : 'Full screen'} title={active ? 'Exit full screen' : 'Tap for full screen'}>{active ? <Minimize2 /> : <Maximize2 />}</button>;
 }
 
@@ -659,6 +662,7 @@ function Menu({ state, challengeSave, quickSave, saved, highScore, legacyCleared
   const [difficulty, setDifficulty] = useState<Difficulty>(saved?.difficulty ?? 'trader');
   const [companion, setCompanion] = useState<GameState['companion']>(saved?.companion ?? 'gemoy');
   const startRun = () => { playSound('shuffle', state.muted); dispatch({ type: 'NEW_RUN', difficulty, companion }); };
+  const [installHelp, setInstallHelp] = useState(false);
   const [lesson, setLesson] = useState(false);
   const [guide, setGuide] = useState(false);
   const [compendium, setCompendium] = useState(false);
@@ -711,9 +715,11 @@ function Menu({ state, challengeSave, quickSave, saved, highScore, legacyCleared
           <button onClick={() => setGuide(true)}><BookOpen /> <span>{tr(locale, 'How to play', 'Cara main')}</span></button>
           <button onClick={() => setCompendium(true)}><Building2 /> <span>{tr(locale, 'Cards', 'Kartu')}</span></button>
           <button onClick={() => setSettings(true)}><Settings /> <span>{tr(locale, 'Settings', 'Pengaturan')}</span></button>
+          <InstallButton locale={locale} onAppleHelp={() => setInstallHelp(true)} />
         </div>
       </section>
       {lesson && <Tutorial locale={locale} muted={state.muted} onClose={() => setLesson(false)} onStart={() => { setLesson(false); startRun(); }} />}
+      {installHelp && <Modal title={tr(locale, 'Add to home screen', 'Tambah ke layar utama')} onClose={() => setInstallHelp(false)}><AppleInstallSteps locale={locale} /></Modal>}
       {guide && <Guide muted={state.muted} onClose={() => setGuide(false)} />}
       {challenge && <Challenge saved={challengeSave} quickSave={quickSave} onClose={closeChallenge} dispatch={action => { closeChallenge(); dispatch(action); }}
         onStart={deal => { closeChallenge(); playSound('shuffle', state.muted); dispatch({ type: 'NEW_RUN', ...deal, companion, challenge: true }); }} />}

@@ -18,3 +18,9 @@
 .tutorial-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
 .tutorial-thumb svg { position:absolute; inset:0; margin:auto; width:38px; height:38px; padding:9px; border-radius:50%; background:#ff9a55; color:#fff; fill:#fff; }
 .tutorial-card:focus-visible, .tutorial-end button:focus-visible, .tutorial-close:focus-visible { outline:3px solid #ff9a55; outline-offset:2px; }
+
+.install-steps { display:flex; align-items:center; gap:20px; }
+.install-steps img { flex:none; border-radius:18px; box-shadow:0 6px 18px #0006; }
+.install-steps ol { display:grid; gap:10px; margin:0; padding:0; list-style:none; font-size:max(15px, calc(15 * var(--u, 1px))); line-height:1.35; }
+.install-steps li { display:flex; align-items:center; gap:10px; }
+.install-steps li svg { flex:none; width:22px; height:22px; }
